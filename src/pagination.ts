@@ -60,6 +60,19 @@ export function printedPage(ranges: PageRange[], pdfPage: number, half: 0 | 1 = 
   return String(n)
 }
 
+/**
+ * La hoja del PDF donde está impresa una página citada («68», «69-70», «xii»: cuenta la primera).
+ * `null` si ninguna hoja lleva ese número.
+ */
+export function sheetOfPage(ranges: PageRange[], label: string, numPages: number): number | null {
+  const first = label.trim().split(/\s*[-–]\s*/)[0].toLowerCase()
+  if (!first) return null
+  for (let p = 1; p <= numPages; p++) {
+    if (printedPage(ranges, p, 0)?.toLowerCase() === first || printedPage(ranges, p, 1)?.toLowerCase() === first) return p
+  }
+  return null
+}
+
 /** Etiqueta de una hoja completa: «70» o, en hojas dobles, «70-71». */
 export function sheetLabel(ranges: PageRange[], pdfPage: number): string | null {
   const a = printedPage(ranges, pdfPage, 0)

@@ -1,5 +1,18 @@
 # Cambios
 
+## 0.9.0 (en curso)
+
+- **Buscador (⌘O).** Una barra en medio de la ventana, desde cualquier sección, que busca en las
+  fichas, los textos de Escritura y las fuentes, y ofrece las acciones comunes (Nueva ficha, Nueva
+  fuente, Nuevo texto, Ajustes, Ir a…). No distingue acentos ni mayúsculas, y las palabras pueden
+  ir en cualquier orden. Cada resultado enseña dónde coincide. ↑↓ eligen, Intro abre y Esc cierra.
+  - **Fichas:** Intro la abre en el Fichero; ⌘Intro, en su pasaje del PDF. «12» o «f. 12» encuentran
+    la ficha por su número.
+  - **Textos:** se abren con lo encontrado seleccionado.
+  - **Fuentes:** Intro abre su PDF; ⌘Intro, la ficha de la fuente.
+- **Marcar el pasaje de una ficha** que aún no lo tiene abre el PDF en la página que cita, no en la
+  primera.
+
 ## 0.8.0
 
 - **Escritura: filtrar las fichas por uso.** En el panel «Fichas», un selector muestra todas, solo

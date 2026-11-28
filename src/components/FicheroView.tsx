@@ -15,6 +15,7 @@ import { ImportDialog } from './ImportDialog'
 import { TopNav, type Section } from './TopNav'
 import { useGrowing } from '../useGrowing'
 import { useCommandKey } from '../useCommandKey'
+import { useCommand } from '../commands'
 
 interface Props {
   project: ProjectInfo
@@ -132,6 +133,7 @@ export function FicheroView({ project, cite, onSection, onSwitchProject, onOpenP
   const newFicha = () => setEditing({ num: null, draft: { ficheroId: currentId, notaPermanente: '', cita: '', sourceId: null, pageLabel: '', pageManual: true, anchor: null, tags: [], referencia: '', notas: '', extra: {} } })
   // ⌘N: ficha nueva en este fichero (si no se está editando ya una).
   useCommandKey('KeyN', newFicha, !!fichero && !editing)
+  useCommand('fichero', 'new', () => { if (!editing) newFicha() }, !!fichero)
   const sourceById = useMemo(() => new Map(sources.map((s) => [s.id, s])), [sources])
   const sourceOf = useCallback((f: Ficha) => (f.sourceId ? sourceById.get(f.sourceId) : undefined), [sourceById])
   // En su orden manual: el que se cambia arrastrando las filas.
