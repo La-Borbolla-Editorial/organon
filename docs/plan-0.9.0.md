@@ -5,8 +5,8 @@ Acordado el 28 nov 2026. Marca con [x] lo que vaya quedando hecho.
 ## La idea
 
 **⌘O abre una barra de búsqueda en el centro de la ventana, como Spotlight,** desde cualquier
-sección. Escribes y aparecen, agrupados, los resultados de todo el proyecto y las acciones de
-Organon. Con ↑ y ↓ eliges un resultado, con Intro lo abres y con Esc cierras la barra.
+sección. Escribes y aparecen, en una sola lista ordenada por coincidencia, los resultados de todo el
+proyecto y las acciones de Organon. Con ↑ y ↓ eliges un resultado, con Intro lo abres y con Esc cierras la barra.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -50,8 +50,9 @@ Organon. Con ↑ y ↓ eliges un resultado, con Intro lo abres y con Esc cierras
   cursor en la coincidencia.
 - [x] **Fuentes.** Se busca en autor, título, año y clave. Intro abre su PDF en el Lector, o la
   ficha de la fuente si no tiene PDF; ⌘Intro abre siempre la ficha de la fuente.
-- [x] **Los grupos se ordenan por su mejor resultado,** como el «resultado principal» de Spotlight:
-  si lo buscado es el título de una fuente, las fuentes van arriba.
+- [x] **Una sola lista, de la mejor coincidencia a la peor,** sin separar por tipo: puede ir una
+  ficha, luego una fuente, luego un texto y otra ficha. Cada fila dice qué es (Ficha, Texto, Fuente,
+  Acción). Se ven los 12 primeros; «Ver más» enseña el resto.
 
 ## 2. El texto de los PDF
 
@@ -82,4 +83,4 @@ PDF. Organon lo hará una vez por PDF y lo guardará en un índice.
     tiene que construir su propio índice.
   - Dentro del proyecto, en `pdfs/.indice/`. Viaja con el proyecto, así que no hay que
     reconstruirlo en otro ordenador, pero ocupa espacio y se sincroniza.
-- **Si los prefijos del bloque 3 valen la pena**, o basta con los grupos.
+- **Si los prefijos del bloque 3 valen la pena**, o basta con la lista y su etiqueta de tipo.

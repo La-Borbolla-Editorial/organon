@@ -5,7 +5,8 @@
 - **Buscador (⌘O).** Una barra en medio de la ventana, desde cualquier sección, que busca en las
   fichas, los textos de Escritura y las fuentes, y ofrece las acciones comunes (Nueva ficha, Nueva
   fuente, Nuevo texto, Ajustes, Ir a…). No distingue acentos ni mayúsculas, y las palabras pueden
-  ir en cualquier orden. Cada resultado enseña dónde coincide. ↑↓ eligen, Intro abre y Esc cierra.
+  ir en cualquier orden. Los resultados van en una sola lista, de la mejor coincidencia a la peor,
+  cada uno con su tipo y con dónde coincide. ↑↓ eligen, Intro abre y Esc cierra.
   - **Fichas:** Intro la abre en el Fichero; ⌘Intro, en su pasaje del PDF. «12» o «f. 12» encuentran
     la ficha por su número.
   - **Textos:** se abren con lo encontrado seleccionado.

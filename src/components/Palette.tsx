@@ -29,17 +29,19 @@ interface Props {
 }
 
 type Group = 'acciones' | 'fichas' | 'textos' | 'fuentes'
-const GROUP_TITLE: Record<Group, string> = { acciones: 'Acciones', fichas: 'Fichas', textos: 'Textos', fuentes: 'Fuentes' }
-/** Cuántos resultados se ven de cada grupo antes de «Ver todos». */
-const LIMIT: Record<Group, number> = { acciones: 4, fichas: 6, textos: 4, fuentes: 4 }
-const EXPANDED = 100
+/** Qué es cada resultado, en la etiqueta de su fila. */
+const KIND: Record<Group, string> = { acciones: 'Acción', fichas: 'Ficha', textos: 'Texto', fuentes: 'Fuente' }
+/** Con empates, este orden. */
+const BASE: Group[] = ['acciones', 'fichas', 'textos', 'fuentes']
+/** Cuántos resultados se ven antes de «Ver más», y cuántos más cada vez. */
+const LIMIT = 12
+const MORE = 40
 
 interface DraftItem { name: string; text: string; offset: number }
 
 type Row =
-  | { kind: 'header'; group: Group; count: number }
   | { kind: 'item'; group: Group; key: string; doc: Doc<unknown>; hits: ReturnType<typeof score> }
-  | { kind: 'more'; group: Group; hidden: number }
+  | { kind: 'more'; hidden: number }
 
 /** Un texto con las palabras de la búsqueda resaltadas. */
 function Marked({ text, words, ranges }: { text: string; words: string[]; ranges?: [number, number][] }) {
@@ -76,7 +78,7 @@ export function Palette({ actions, onClose, onOpenFicha, onOpenSource, onOpenDra
   const deferred = useDeferredValue(query)
   const [data, setData] = useState<{ fichas: Ficha[]; ficheros: Fichero[]; sources: Source[]; drafts: DraftItem[]; complete: boolean } | null>(null)
   const [selected, setSelected] = useState(0)
-  const [expanded, setExpanded] = useState<Set<Group>>(new Set())
+  const [shown, setShown] = useState(LIMIT)
   const input = useRef<HTMLInputElement>(null)
   const list = useRef<HTMLDivElement>(null)
   // El ratón solo elige cuando de verdad se mueve (no cuando la lista se desplaza bajo él).
@@ -165,26 +167,21 @@ export function Palette({ actions, onClose, onOpenFicha, onOpenSource, onOpenDra
     return { out }
   }, [docs, q, deferred, ficheroById])
 
-  // Los grupos, por su mejor resultado: lo más probable queda arriba, sea del grupo que sea. Con
-  // empates, el orden de siempre (acciones, fichas, textos, fuentes).
-  const BASE: Group[] = ['acciones', 'fichas', 'textos', 'fuentes']
-  const top = (g: Group) => results.out[g][0]?.hits?.score ?? 0
-  const order: Group[] = [...BASE].sort((a, b) => top(b) - top(a) || BASE.indexOf(a) - BASE.indexOf(b))
-  const rows: Row[] = []
-  for (const g of order) {
-    const items = results.out[g]
-    if (!items.length) continue
-    const limit = expanded.has(g) ? EXPANDED : q.words.length ? LIMIT[g] : items.length
-    rows.push({ kind: 'header', group: g, count: items.length })
-    items.slice(0, limit).forEach((r, i) => rows.push({ kind: 'item', group: g, key: `${g}:${i}`, doc: r.doc, hits: r.hits }))
-    if (items.length > limit) rows.push({ kind: 'more', group: g, hidden: items.length - limit })
-  }
-  const selectable = rows.map((r, i) => (r.kind === 'header' ? -1 : i)).filter((i) => i >= 0)
+  // Una sola lista, de la mejor coincidencia a la peor, sea ficha, texto, fuente o acción.
+  const ranked = useMemo(() => {
+    const all = BASE.flatMap((group) => results.out[group].map((r, i) => ({ ...r, group, key: `${group}:${i}` })))
+    const s = (r: (typeof all)[number]) => r.hits?.score ?? 0
+    return all.sort((a, b) => (s(a) === s(b) ? BASE.indexOf(a.group) - BASE.indexOf(b.group) : s(b) > s(a) ? 1 : -1))
+  }, [results])
+  const limit = q.words.length ? shown : ranked.length
+  const rows: Row[] = ranked.slice(0, limit).map((r) => ({ kind: 'item', group: r.group, key: r.key, doc: r.doc, hits: r.hits }))
+  if (ranked.length > limit) rows.push({ kind: 'more', hidden: ranked.length - limit })
+  const selectable = rows.map((_, i) => i)
   const current = Math.min(selected, selectable.length - 1)
   const currentRow = current >= 0 ? rows[selectable[current]] : undefined
 
-  // Al cambiar la búsqueda, se vuelve al primer resultado y se pliegan los grupos.
-  useEffect(() => { setSelected(0); setExpanded(new Set()) }, [deferred])
+  // Al cambiar la búsqueda, se vuelve al primer resultado y se recorta la lista.
+  useEffect(() => { setSelected(0); setShown(LIMIT) }, [deferred])
 
   // Intro pulsado antes de que llegaran los resultados: se abre el primero en cuanto llegan.
   const enterPending = useRef<boolean | null>(null)
@@ -203,9 +200,9 @@ export function Palette({ actions, onClose, onOpenFicha, onOpenSource, onOpenDra
   const canOpenInPdf = (f: Ficha) => !!f.sourceId && !!sourceById.get(f.sourceId)?.pdfFile
 
   const activate = (row: Row | undefined, alt: boolean) => {
-    if (!row || row.kind === 'header') return
+    if (!row) return
     if (row.kind === 'more') {
-      setExpanded((e) => new Set(e).add(row.group))
+      setShown((n) => n + MORE)
       return
     }
     const item = row.doc.item
@@ -317,8 +314,8 @@ export function Palette({ actions, onClose, onOpenFicha, onOpenSource, onOpenDra
   }
 
   const hint = (() => {
-    if (!currentRow || currentRow.kind === 'header') return null
-    if (currentRow.kind === 'more') return <><kbd>↵</kbd> Ver todos</>
+    if (!currentRow) return null
+    if (currentRow.kind === 'more') return <><kbd>↵</kbd> Ver más</>
     switch (currentRow.group) {
       case 'acciones': return <><kbd>↵</kbd> Hacerlo</>
       case 'textos': return <><kbd>↵</kbd> Abrir el texto{currentRow.hits?.hits.some((h) => h.field === 1) ? ' en la coincidencia' : ''}</>
@@ -349,11 +346,11 @@ export function Palette({ actions, onClose, onOpenFicha, onOpenSource, onOpenDra
             role="combobox" aria-expanded aria-controls="pal-list" aria-activedescendant={currentRow ? `pal-${selectable[current]}` : undefined}
             data-testid="palette-input"
           />
+          {q.words.length > 0 && <span className="pal-total" data-testid="palette-total">{ranked.length === 1 ? '1 resultado' : `${ranked.length} resultados`}</span>}
           {query && <button className="pal-clear" onClick={() => { setQuery(''); input.current?.focus() }} aria-label="Borrar la búsqueda" tabIndex={-1}>✕</button>}
         </div>
         <div className="pal-list" id="pal-list" role="listbox" ref={list} onMouseMove={() => { mouseMoved.current = true }}>
           {rows.map((row, i) => {
-            if (row.kind === 'header') return <div key={`h:${row.group}`} className="pal-group">{GROUP_TITLE[row.group]}{q.words.length > 0 && <span className="pal-count">{row.count}</span>}</div>
             const idx = selectable.indexOf(i)
             const isSel = idx === current
             const common = {
@@ -363,8 +360,8 @@ export function Palette({ actions, onClose, onOpenFicha, onOpenSource, onOpenDra
               onMouseDown: (e: React.MouseEvent) => e.preventDefault(),
               onClick: (e: React.MouseEvent) => activate(row, e.metaKey || e.ctrlKey),
             }
-            if (row.kind === 'more') return <div key={`m:${row.group}`} {...common} data-testid="palette-more">Ver {row.hidden} más…</div>
-            return <div key={row.key} {...common} data-testid="palette-row">{renderItem(row)}</div>
+            if (row.kind === 'more') return <div key="more" {...common} data-testid="palette-more">Ver {Math.min(MORE, row.hidden)} más… <span className="muted">(quedan {row.hidden})</span></div>
+            return <div key={row.key} {...common} data-testid="palette-row"><span className="pal-kind">{KIND[row.group]}</span>{renderItem(row)}</div>
           })}
           {q.words.length > 0 && selectable.length === 0 && (
             <div className="pal-empty">Nada coincide con «{deferred.trim()}».{data && !data.complete && ' (Aún se están leyendo los textos.)'}</div>
