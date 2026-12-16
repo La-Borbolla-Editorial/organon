@@ -11,6 +11,12 @@
     la ficha por su número.
   - **Textos:** se abren con lo encontrado seleccionado.
   - **Fuentes:** Intro abre su PDF; ⌘Intro, la ficha de la fuente.
+- **Ortografía (macOS).** Menú nuevo «Edición → Ortografía y gramática», con el corrector del sistema:
+  reconoce el idioma de cada párrafo (español, inglés…), subraya al escribir y, con clic derecho,
+  sugiere y aprende palabras. Viene con «Revisar al escribir» encendido y con «Corregir
+  automáticamente» apagado, para que no cambie palabras latinas; los dos se cambian en el menú.
+  Se revisan Escritura y los campos de prosa de fichas y fuentes; no la página, los tags, la
+  referencia canónica, los nombres ni los identificadores. Los menús de la app están en castellano.
 - **Marcar el pasaje de una ficha** que aún no lo tiene abre el PDF en la página que cita, no en la
   primera.
 

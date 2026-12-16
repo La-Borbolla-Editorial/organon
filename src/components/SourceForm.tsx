@@ -27,6 +27,8 @@ const CONTAINER: Record<string, string> = { 'article-journal': 'Revista', chapte
 const ORDER: Exclude<keyof SourceFields, 'type'>[] = ['author', 'title', 'containerTitle', 'editor', 'translator', 'year', 'volume', 'issue', 'page', 'edition', 'publisher', 'publisherPlace', 'DOI', 'ISBN', 'URL']
 const PEOPLE = new Set(['author', 'editor', 'translator'])
 const SHORT = new Set(['year', 'volume', 'issue', 'page', 'edition'])
+/** Campos de prosa: solo en estos revisa la ortografía (no en nombres, números ni identificadores). */
+const PROSE = new Set(['title', 'containerTitle'])
 
 export function SourceForm({ source, sources, fichaCount, cite, onDone, onCancel }: Props) {
   // `base` guarda los campos CSL que el formulario no muestra, para no perderlos.
@@ -99,7 +101,7 @@ export function SourceForm({ source, sources, fichaCount, cite, onDone, onCancel
           <h3>Rellenar con un DOI o un ISBN</h3>
           <div className="page-row">
             <input
-              value={identifier} onChange={(e) => setIdentifier(e.target.value)} placeholder="10.1017/… o 978-0-521-63563-9" data-testid="source-identifier"
+              value={identifier} onChange={(e) => setIdentifier(e.target.value)} spellCheck={false} placeholder="10.1017/… o 978-0-521-63563-9" data-testid="source-identifier"
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void search() } }}
             />
             <button type="button" onClick={() => void search()} disabled={searching || !identifier.trim()} data-testid="source-lookup">{searching ? 'Buscando…' : 'Buscar'}</button>
@@ -163,9 +165,9 @@ export function SourceForm({ source, sources, fichaCount, cite, onDone, onCancel
             <label key={k} className={PEOPLE.has(k) || k === 'title' || k === 'containerTitle' || k === 'URL' ? 'wide' : SHORT.has(k) ? 'short' : ''}>
               {k === 'containerTitle' ? (CONTAINER[f.type] ?? LABELS[k]) : LABELS[k]}
               {PEOPLE.has(k) ? (
-                <textarea rows={Math.max(1, f[k].split('\n').length)} value={f[k]} onChange={(e) => set({ [k]: e.target.value })} placeholder={k === 'author' ? 'Apellido, Nombre (una persona por línea)' : ''} data-testid={`source-${k}`} />
+                <textarea rows={Math.max(1, f[k].split('\n').length)} value={f[k]} spellCheck={false} onChange={(e) => set({ [k]: e.target.value })} placeholder={k === 'author' ? 'Apellido, Nombre (una persona por línea)' : ''} data-testid={`source-${k}`} />
               ) : (
-                <input value={f[k]} onChange={(e) => set({ [k]: e.target.value })} data-testid={`source-${k}`} />
+                <input value={f[k]} onChange={(e) => set({ [k]: e.target.value })} spellCheck={PROSE.has(k)} data-testid={`source-${k}`} />
               )}
             </label>
           ))}
