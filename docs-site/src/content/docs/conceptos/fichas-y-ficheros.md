@@ -19,9 +19,15 @@ Una **ficha** es la unidad de trabajo de Organon: un pasaje de una fuente, con s
 | **Tags** | Temas para agrupar y filtrar. | `individuación`, `TEXTO CLAVE` |
 | **Obra canónica / referencias** | Una referencia canónica o cruzada. En una obra canónica, su primera línea se cita en lugar de la página. | `Ord. II, d. 3, p. 1, q. 6, n. 188` |
 | **Notas** | Comentarios, dudas, conexiones. No se citan nunca. | |
-| **Otras columnas** | Las columnas de tu hoja de cálculo que Organon no interpreta, guardadas tal cual. | |
+| **Columnas propias** | Campos tuyos, definidos por fichero: texto, número, fecha, casilla o lista de opciones. También las columnas de tu hoja de cálculo que Organon no interpreta. | *Estado: En curso* |
+| **Color** | El color de su resaltado en el PDF. | amarillo, verde, azul… |
+| **Veces usada** | Cuántas veces la citan tus textos. Es calculada: no se escribe. | `3` |
 
-Además, cada ficha creada desde el lector guarda su **posición en el PDF**: en qué hojas empieza y termina, y los rectángulos exactos del resaltado. Por eso un clic en la ficha te lleva al pasaje, y un clic en el resaltado abre la ficha.
+Además, cada ficha creada desde el lector guarda su **posición en el PDF**: en qué hojas empieza y termina, y los rectángulos exactos del resaltado. Por eso un clic en la ficha te lleva al pasaje, y un clic en el resaltado abre la ficha. Una ficha hecha desde un [recorte](/organon/guias/resaltados-notas-y-recortes/#recortes) guarda además la imagen del trozo de hoja.
+
+### Fichas y marcas
+
+No todo lo que se marca en el PDF es una ficha. Un **resaltado**, una **nota al margen** o un **recorte** son marcas de lectura: no tienen número ni se citan. Cuando una merece citarse, se convierte en ficha con **Hacer ficha**. Ver [Resaltados, notas y recortes](/organon/guias/resaltados-notas-y-recortes/).
 
 ### Nota permanente y cita
 
@@ -34,7 +40,7 @@ La distinción viene del método de fichas (el *Zettelkasten*): la **cita** es l
 - Al importar un CSV, las fichas conservan el ID de tu hoja si es un número entero. Ver [Fichero y Google Sheets](/organon/guias/fichero-y-google-sheets/).
 - Si mueves una ficha a otro fichero, recibe el número siguiente de ese fichero.
 
-Como el número es lo que escribes en tus textos (`{f. 51}`), conviene no renumerar fichas que ya citaste.
+Como el número es lo que escribes en tus textos (`{f. 51}`), conviene no renumerar fichas que ya citaste. Para ordenarlas a tu gusto no hace falta: el [orden manual](/organon/guias/trabajar-en-el-fichero/#orden-manual) de la tabla mueve las filas sin tocar sus números.
 
 ## Ficheros
 
@@ -48,7 +54,8 @@ Cada fichero tiene:
 
 - **Nombre.**
 - **Marcador:** cómo se nombran sus fichas al escribir. El de *General* es `f.`, así que su ficha 51 se cita `{f. 51}`. Si al fichero *Escoto* le das el marcador `e.`, su ficha 3 se cita `{e. 3}`.
-- **Columnas:** cuáles se ven en la tabla, con qué encabezado y en qué orden. Se guardan con el fichero y se exportan igual.
+- **Columnas:** cuáles se ven en la tabla, con qué encabezado, de qué tipo y en qué orden, incluidas las [columnas propias](/organon/guias/trabajar-en-el-fichero/#columnas-propias). Se guardan con el fichero y se exportan igual.
+- **Su vista:** el orden por columna y los filtros que dejaste puestos.
 
 Al crear un fichero, Organon le propone un marcador libre: `f.` si nadie lo usa o, si no, la inicial del nombre (`e.` para *Escoto*). Un marcador tiene como máximo 8 caracteres, sin espacios, sin números al principio ni al final, y sin estos signos: `{ } [ ] ; « » " +`.
 
@@ -69,8 +76,8 @@ Lo más cómodo es darle a cada fichero su propio marcador.
 
 ## Dónde se crean y se editan las fichas
 
-- **En el lector**, seleccionando un pasaje. Es la forma principal: la ficha nace con su cita, su fuente, su página y su posición en el PDF.
-- **En el Fichero**, con **+ Ficha**: una ficha escrita a mano, por ejemplo de un libro en papel. Eliges la fuente y escribes la página.
+- **En el lector**, seleccionando un pasaje. Es la forma principal: la ficha nace con su cita, su fuente, su página y su posición en el PDF. También desde un resaltado o un recorte, con **Hacer ficha**, o con **⌘N** (sin selección, una ficha en blanco con la página que estás leyendo).
+- **En el Fichero**, con **+ Ficha** o **⌘N**: una ficha escrita a mano, por ejemplo de un libro en papel. Eliges la fuente y escribes la página.
 - **En el Fichero**, abriendo una ficha de la tabla para editarla. Desde ahí puedes cambiarle la fuente, ver el pasaje en el PDF o marcarlo si aún no lo tiene.
 - **Importando un CSV.** Las fichas importadas no tienen posición en el PDF. Ver [Marcar el pasaje de una ficha importada](/organon/guias/leer-y-marcar/#marcar-el-pasaje-de-una-ficha-que-no-lo-tiene).
 

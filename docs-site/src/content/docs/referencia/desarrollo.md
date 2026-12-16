@@ -59,8 +59,8 @@ El estilo aparece en **Ajustes → Este proyecto**. Los estilos que dependen de 
 Los instaladores se compilan solos en GitHub Actions (`.github/workflows/release.yml`) al subir una etiqueta de versión:
 
 ```bash
-git tag v0.5.3
-git push origin v0.5.3
+git tag v0.9.1
+git push origin v0.9.1
 ```
 
 El workflow crea el release como borrador con las notas de esa versión del `CHANGELOG.md`, compila para macOS (Apple Silicon e Intel) y Windows, sube los tres instaladores y publica el release cuando terminan los tres.

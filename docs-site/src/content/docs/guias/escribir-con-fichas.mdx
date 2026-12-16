@@ -2,7 +2,7 @@
 title: Escribir con fichas
 description: Escribir en Markdown citando fichas, con notas al pie, bibliografía, esquemas y la vista final.
 sidebar:
-  order: 7
+  order: 9
 ---
 
 import { Steps, Aside } from '@astrojs/starlight/components'
@@ -13,8 +13,8 @@ La pestaña **Escritura** es un editor de textos pensado para escribir con tus f
 
 Cada texto es un archivo `.md` en la carpeta `escritura/` del proyecto: `escritura/Capítulo 2.md`. A la izquierda está la lista de **Textos**.
 
-- **+ Nuevo texto** crea uno. El nombre no puede repetirse.
-- **Renombrar** cambia el nombre (y el del archivo).
+- **+ Nuevo texto** (o **⌘N**) crea uno. El nombre no puede repetirse, ni llevar `/ \ : * ? " < > |`, ni ser un nombre reservado de Windows (`CON`, `NUL`…): Organon lo rechaza con un aviso.
+- **Renombrar** cambia el nombre (y el del archivo). Se puede cambiar solo mayúsculas: «prueba» → «Prueba».
 - **Eliminar** lo mueve a la papelera del proyecto (`escritura/.papelera/`). Se puede recuperar desde ahí hasta que [vacíes la papelera](/organon/guias/ajustes-y-temas/#papelera-del-proyecto).
 
 El texto se **guarda solo** mientras escribes. El estado aparece arriba: *Sin guardar…*, *Guardando…*, *Guardado*.
@@ -66,7 +66,7 @@ Un buscador de fichas para insertarlas sin salir del texto.
 
 <Steps>
 
-1. Escribe en **Buscar fichas…** (busca en la nota permanente, la cita, los tags y la fuente). Puedes limitarlo a un fichero.
+1. Escribe en **Buscar fichas…** (busca en la nota permanente, la cita, los tags, la fuente y las columnas propias). Puedes limitarlo a un fichero. Las fichas salen en el [orden manual](/organon/guias/trabajar-en-el-fichero/#orden-manual) del Fichero.
 
 2. En la tarjeta de la ficha, pulsa:
    - **Insertar** para escribir `{f. 51}` donde está el cursor.
@@ -79,6 +79,24 @@ Un buscador de fichas para insertarlas sin salir del texto.
 </Steps>
 
 El título de cada tarjeta abre la ficha en el Fichero.
+
+El texto de las tarjetas se puede **seleccionar y copiar** aunque el cursor esté en el editor.
+
+#### Fichas usadas y sin usar
+
+Cada tarjeta dice cuántas veces la citas: *2 aquí · 1 en otros textos*, o *sin usar*. El texto que estás escribiendo cuenta en vivo, guardado o no.
+
+Debajo del buscador, un selector filtra por uso:
+
+- **Usadas y sin usar:** todas.
+- **Sin usar en ningún texto:** las que ningún texto cita todavía. Lo que te queda por aprovechar.
+- **Sin usar en este texto:** las que este texto no cita, aunque otro sí.
+
+Se cuentan `{f. N}` y `[f. N]`, igual que en la columna [Veces usada](/organon/guias/trabajar-en-el-fichero/#la-columna-veces-usada) del Fichero.
+
+<Aside type="tip">
+Antes de cerrar un capítulo, filtra **Sin usar en ningún texto** y limita al fichero del capítulo: lo que queda es material leído que todavía no entró en la tesis.
+</Aside>
 
 ## Ver las fichas dentro del texto
 
@@ -162,3 +180,24 @@ Un flujo que funciona:
 5. Revisa los **problemas** de la Vista final antes de exportar.
 
 </Steps>
+
+## Ortografía (macOS)
+
+Organon usa el corrector del sistema, el mismo de Pages o Mail. Reconoce el idioma de cada párrafo (español, inglés, francés…), así que un capítulo en español con citas en inglés se revisa bien.
+
+- **Subraya al escribir** las palabras que no reconoce. Viene encendido.
+- **Clic derecho** en una palabra subrayada: sugerencias y **Aprender ortografía**, que guarda la palabra en el diccionario del Mac.
+- **No corrige solo.** La corrección automática viene apagada para que no cambie palabras latinas ni nombres propios que están bien.
+
+Todo se controla en el menú **Edición → Ortografía y gramática**:
+
+| Opción | Qué hace |
+| --- | --- |
+| Mostrar ortografía y gramática (⌘⇧;) | Abre el panel del sistema para revisar palabra por palabra |
+| Revisar el texto ahora (⌘;) | Salta a la siguiente palabra dudosa |
+| Revisar ortografía al escribir | Subraya mientras escribes (encendido) |
+| Revisar gramática con la ortografía | Marca también errores gramaticales |
+| Corregir la ortografía automáticamente | Cambia sola las palabras mal escritas (apagado) |
+
+Organon recuerda lo que elijas. Se revisan el editor de Escritura y los campos de prosa: la nota permanente, la cita y las notas de las fichas, y el título y la revista o libro de las fuentes. **No** se revisan la página, los tags, la obra canónica, los nombres ni los identificadores.
+

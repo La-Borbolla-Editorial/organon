@@ -1,0 +1,84 @@
+---
+title: El buscador (⌘O)
+description: Encontrar cualquier ficha, texto o fuente del proyecto desde cualquier sección, y lanzar las acciones comunes sin el ratón.
+sidebar:
+  order: 10
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components'
+
+El buscador es una barra que se abre en medio de la ventana con **⌘O** (Ctrl+O en Windows), estés donde estés: en la Biblioteca, en el Fichero, en Escritura o en el lector. Busca a la vez en las **fichas**, los **textos** de Escritura y las **fuentes** del proyecto, y ofrece las **acciones** comunes.
+
+## Buscar
+
+<Steps>
+
+1. Pulsa **⌘O**. Se abre la barra con el cursor en el campo *Busca fichas, textos y fuentes, o una acción…*
+
+2. Escribe unas palabras: *escoto individuación*, *pini 2005*, *haecceitas*.
+
+3. Muévete por los resultados con **↑** y **↓**.
+
+4. Pulsa **Intro** para abrir el elegido (o haz clic en él). **Esc** cierra el buscador.
+
+</Steps>
+
+Cómo busca:
+
+- **Sin acentos ni mayúsculas:** «individuacion» encuentra «Individuación»; «ESCOTO», «Escoto».
+- **Todas las palabras, en cualquier orden:** «individuación escoto» encuentra una ficha que dice «Escoto … individuación». Un resultado tiene que contener todas las palabras que escribiste.
+- **Trozos de palabra:** «haecc» encuentra «haecceitas». Las palabras completas y las que empiezan por lo escrito puntúan más.
+- **La frase entera** puntúa más que las palabras sueltas.
+
+Los resultados van en **una sola lista**, de la mejor coincidencia a la peor. Cada fila dice qué es (*Ficha*, *Texto*, *Fuente* o *Acción*) y muestra dónde coincide, con lo encontrado resaltado. Se ven 12 al principio; la última fila, **Ver más**, muestra más.
+
+Al pie de la barra, Organon recuerda qué hacen Intro y ⌘Intro con el resultado elegido.
+
+## Qué se busca en cada cosa
+
+| Tipo | Dónde busca (de más a menos peso) |
+| --- | --- |
+| **Ficha** | Nota permanente; tags; cita; obra canónica / referencias; autor y título de la fuente; notas; columnas propias |
+| **Texto** | Nombre del texto; su contenido |
+| **Fuente** | Título y autores; clave (`pini2005`); año; revista o libro que la contiene; editorial y editores |
+| **Acción** | Su nombre y palabras relacionadas («preferencias» encuentra *Ajustes*) |
+
+### Una ficha por su número
+
+Escribe el número de la ficha, solo o con su marcador: **12** o **f. 12**. La ficha con ese número va primero. Si tienes varios ficheros, «e. 12» busca la ficha 12 del fichero cuyo marcador es `e.`.
+
+## Abrir un resultado
+
+| Resultado | Intro | ⌘Intro |
+| --- | --- | --- |
+| **Ficha** | La abre en el **Fichero**, en su fila y con su formulario | La abre **en su pasaje del PDF**. Si aún no tiene pasaje, abre el PDF en su página para [marcarlo](/organon/guias/leer-y-marcar/#marcar-el-pasaje-de-una-ficha-que-no-lo-tiene). |
+| **Texto** | Lo abre en Escritura **con lo encontrado seleccionado** | — |
+| **Fuente** | Abre su **PDF** en el lector (si no tiene PDF, su ficha) | Abre la **ficha de la fuente** para editarla |
+| **Acción** | La hace | — |
+
+⌘ con clic hace lo mismo que ⌘Intro.
+
+<Aside type="tip">
+Escribiendo, ⌘O lleva al pasaje que respalda una idea sin salir del teclado: ⌘O, unas palabras de la ficha, ⌘Intro. Lees el contexto en el PDF y vuelves a Escritura con ⌘3.
+</Aside>
+
+## Acciones
+
+Con el campo vacío, el buscador muestra las acciones. Con texto, las acciones que coinciden se mezclan con los demás resultados.
+
+| Acción | Atajo directo |
+| --- | --- |
+| **Nueva ficha** | ⌘N en el Fichero o en el lector |
+| **Nueva fuente** | ⌘N en la Biblioteca |
+| **Nuevo texto** | ⌘N en Escritura |
+| **Ajustes** | ⌘, |
+| **Ir a Biblioteca** / **Ir a Fichero** / **Ir a Escritura** | ⌘1 / ⌘2 / ⌘3 |
+| **Cambiar de proyecto** | — |
+
+Cada acción lleva a la sección que corresponde si no estás en ella: **Nueva fuente** desde Escritura va a la Biblioteca y abre el formulario. En el lector, **Nueva ficha** hace lo mismo que ⌘N allí: la ficha del pasaje seleccionado o una en blanco de esa fuente.
+
+## Con el buscador abierto
+
+- **⌘O** otra vez selecciona lo escrito, para buscar otra cosa.
+- **⌘,**, **⌘1**, **⌘2**, **⌘3** y **⌘N** cierran el buscador y hacen lo suyo.
+- Re Pág y Av Pág saltan varios resultados de golpe.

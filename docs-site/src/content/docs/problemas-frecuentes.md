@@ -31,6 +31,8 @@ El PDF es un escaneo sin capa de texto (sin OCR). Organon lo avisa al abrirlo. O
 
 Después, en la Biblioteca, **Editar → Cambiar PDF…** con el PDF nuevo. Como es el mismo documento, las fichas que tuviera conservan su posición.
 
+Si solo necesitas una tabla, un esquema o unas líneas, no hace falta OCR: usa un [recorte](/organon/guias/resaltados-notas-y-recortes/#recortes) y transcribe lo que dice en la ficha.
+
 ### La cita sale con palabras partidas, guiones o saltos raros
 
 El texto viene así de la capa de texto del PDF (guiones de final de línea, ligaduras como «ﬁ», saltos de línea). Corrígelo en el campo **Cita** antes de guardar la ficha. El resaltado en el PDF no cambia.
@@ -46,6 +48,28 @@ Esa hoja no tiene número según la paginación de la fuente (está en un tramo 
 ### Las páginas de las fichas no coinciden con el libro
 
 La paginación de la fuente está mal o sin verificar. Ver [Verificar la paginación](/organon/guias/verificar-la-paginacion/). Al corregirla, Organon te ofrece actualizar las fichas afectadas.
+
+### No veo los subrayados que hice en Zotero o en Vista Previa
+
+Organon no pinta las anotaciones originales del PDF: las copia como marcas suyas. Al abrir el PDF, acepta **Importarlas**; si dijiste *Ahora no*, ve a la pestaña **Marcas** y pulsa **Importar del PDF**. Ver [Importar las anotaciones del PDF](/organon/guias/resaltados-notas-y-recortes/#importar-las-anotaciones-del-pdf).
+
+Si Zotero guardó las anotaciones en su base de datos y no en el archivo (lo hace por defecto con las del lector de Zotero), el PDF no las trae. En Zotero, exporta antes el PDF con sus anotaciones (*Archivo → Exportar PDF…*) y adjunta esa copia.
+
+### Mis marcas no se ven en Vista Previa ni en el iPad
+
+Organon no modifica el PDF del proyecto. Para llevarte las marcas, usa **Marcas → Exportar PDF con marcas…**, que guarda una copia con todo como anotaciones estándar.
+
+### Una ficha que acabo de guardar desapareció del Fichero
+
+No desapareció: la búsqueda o un filtro de columna la ocultan. Organon lo avisa y ofrece **Quitar búsqueda y filtros**. Los filtros activos se ven como etiquetas sobre la tabla (*Tags ×*); pulsa cada una para quitarla.
+
+### No puedo arrastrar las filas del Fichero
+
+La tabla está ordenada por una columna (sobre ella se ve *Ordenado por … ×*). Pulsa esa etiqueta para volver al orden manual y podrás moverlas.
+
+### La ortografía no subraya nada, o cambia palabras sola
+
+En macOS, revísalo en **Edición → Ortografía y gramática**: *Revisar ortografía al escribir* subraya; *Corregir la ortografía automáticamente* cambia palabras sola (viene apagada). Organon no revisa los tags, la página, la obra canónica ni los nombres. Ver [Ortografía](/organon/guias/escribir-con-fichas/#ortografía-macos).
 
 ### No encuentro el PDF de una fuente
 

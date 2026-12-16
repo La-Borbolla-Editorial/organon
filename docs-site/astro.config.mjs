@@ -28,6 +28,7 @@ export default defineConfig({
         { label: 'Guías', items: [{ autogenerate: { directory: 'guias' } }] },
         { label: 'Referencia', items: [{ autogenerate: { directory: 'referencia' } }] },
         { label: 'Problemas frecuentes', link: '/problemas-frecuentes/' },
+        { label: 'Novedades', link: '/novedades/' },
       ],
     }),
   ],

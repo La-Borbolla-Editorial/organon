@@ -7,13 +7,61 @@ sidebar:
 
 import { Steps, Aside } from '@astrojs/starlight/components'
 
-El lector es donde nacen la mayoría de las fichas. Se abre con **Abrir** en una fuente con PDF de la Biblioteca, o desde una ficha del Fichero (*Ver el pasaje en el PDF*).
+El lector es donde nacen la mayoría de las fichas. Se abre con **Abrir** en una fuente con PDF de la Biblioteca, desde una ficha del Fichero (*Ver el pasaje en el PDF*) o desde el [buscador](/organon/guias/buscador/) (⌘O).
+
+Esta guía cubre cómo moverse por el PDF y cómo hacer fichas. Los resaltados de colores, las notas al margen, los recortes y las anotaciones de otros programas tienen su propia guía: [Resaltados, notas y recortes](/organon/guias/resaltados-notas-y-recortes/).
 
 ## La pantalla del lector
 
-- **Arriba:** ← para volver a donde estabas, el autor, el año y el título de la fuente, el campo **Hoja _n_ de _N_** (escribe un número y pulsa Intro para saltar), el indicador **Se cita: p. 72** con el estado de la paginación y el zoom (**−**, **Ancho**, **+**).
-- **Centro:** el PDF, con las fichas de esta fuente resaltadas.
-- **Derecha:** el panel lateral. Muestra **Fichas de esta fuente**, el formulario de una ficha o el panel de paginación. Se puede ocultar y ensanchar arrastrando su borde.
+- **Arriba:** ← para volver a la sección de la que viniste; ☰ para el panel de índice y hojas; el autor, el año y el título de la fuente; las herramientas **✎ Nota** y **▭ Recorte**; **↩ Volver** (solo después de un salto); el campo **Hoja _n_ de _N_** (escribe un número y pulsa Intro para saltar); el indicador **Se cita: p. 72** con el estado de la paginación, y el zoom (**−**, el porcentaje, **Ancho**, **+**).
+- **Izquierda (opcional):** el panel de índice y hojas.
+- **Centro:** el PDF, con las fichas y los resaltados de esta fuente.
+- **Derecha:** el panel lateral, con dos pestañas: **Fichas** (las de esta fuente) y **Marcas** (todo lo marcado en el PDF). También muestra el formulario de una ficha o el panel de paginación. Se puede ocultar y ensanchar arrastrando su borde.
+
+## Moverse por el PDF
+
+### Zoom
+
+- **Pellizca** en el trackpad para acercar o alejar alrededor de los dedos.
+- **⌘+** y **⌘−** amplían y reducen; **⌘0** ajusta al ancho (como el botón **Ancho**).
+- El porcentaje actual se ve entre los botones.
+
+### Cada fuente se abre donde la dejaste
+
+Organon recuerda, para cada fuente, la hoja, el punto exacto de la hoja y el zoom. Al volver a abrirla, aparece donde estabas, con el mismo zoom, aunque hayas cerrado la app.
+
+### Buscar en el PDF
+
+<Steps>
+
+1. Pulsa **⌘F**. Aparece la barra **Buscar en el PDF**.
+
+2. Escribe. Organon resalta todos los resultados y dice en cuál estás (*3 de 17*), o *Sin resultados*.
+
+3. **Intro** salta al siguiente; **⇧Intro**, al anterior. También con las flechas de la barra.
+
+4. **Esc** cierra la búsqueda.
+
+</Steps>
+
+La búsqueda no distingue mayúsculas ni acentos («individuacion» encuentra «Individuación») y encuentra las palabras cortadas con guion al final de línea («individua-/tion» se encuentra buscando «individuation»).
+
+### Índice y hojas
+
+El botón **☰** abre a la izquierda un panel con dos partes:
+
+- **Índice:** el índice del PDF, si lo trae (los marcadores que tienen muchos libros y tesis digitales). Las entradas con subentradas se pliegan y despliegan. Un clic salta a esa sección. Si el PDF no trae índice, el panel lo dice.
+- **Hojas:** miniaturas de todas las hojas, cada una con su **página impresa** según la paginación de la fuente. Un clic salta a esa hoja.
+
+Organon recuerda si dejaste el panel abierto.
+
+### Volver
+
+Después de un salto (a una ficha, a una entrada del índice, a una hoja o a un resultado de búsqueda), aparece **↩ Volver**. Pulsarlo (o **⌘←**, o **⌘[**) te devuelve a donde estabas antes del salto. Se puede pulsar varias veces seguidas: Organon recuerda los últimos saltos.
+
+<Aside type="tip">
+Útil para las notas al pie con referencias cruzadas: salta a la nota o a la página citada, lee, y vuelve con ⌘← sin perder el sitio.
+</Aside>
 
 ## Crear una ficha
 
@@ -33,11 +81,24 @@ El lector es donde nacen la mayoría de las fichas. Se abre con **Abrir** en una
 
 7. Si tienes varios ficheros, elige el **Fichero**. Organon recuerda el último que usaste.
 
-8. Pulsa **Guardar ficha**.
+8. Si quieres, elige su **Color en el PDF** (amarillo si no eliges otro).
+
+9. Pulsa **Guardar ficha**.
 
 </Steps>
 
 La ficha aparece en la lista de la derecha con su número y la cita ya formateada con el estilo del proyecto, y el pasaje queda resaltado.
+
+### Con el teclado: ⌘N
+
+En el lector, **⌘N** crea una ficha:
+
+- **Con un pasaje seleccionado**, es lo mismo que pulsar **+ Ficha**.
+- **Sin selección**, abre una ficha en blanco de esta fuente con la página de la hoja que estás leyendo. Sirve para apuntar una idea que no corresponde a un pasaje concreto, o para un pasaje que no se puede seleccionar.
+
+### Resaltar primero, fichar después
+
+Si solo quieres marcar el pasaje para volver a él, elige uno de los seis colores que salen junto a **+ Ficha**: el pasaje se resalta sin abrir el formulario. Después puedes convertir ese resaltado en ficha. Ver [Resaltados, notas y recortes](/organon/guias/resaltados-notas-y-recortes/).
 
 ### La página de la ficha
 
@@ -57,7 +118,7 @@ Si seleccionas un pasaje que sigue en la hoja siguiente, la selección incluye e
 
 ## Revisar las fichas de una fuente
 
-En **Fichas de esta fuente**:
+En la pestaña **Fichas** del panel lateral:
 
 - **Un clic en una ficha** salta a su pasaje en el PDF y lo resalta con otro color.
 - **Un clic en un resaltado** del PDF abre su ficha.
@@ -69,9 +130,9 @@ Las fichas importadas de un CSV, o creadas a mano en el Fichero, no tienen posic
 
 <Steps>
 
-1. Pulsa ese enlace. Aparece un aviso arriba: *Selecciona en el PDF el pasaje de la ficha 12: «…»*, con el comienzo de la cita para que la encuentres.
+1. Pulsa ese enlace. Si la ficha tiene página, el PDF se abre en la hoja de esa página. Aparece un aviso arriba: *Selecciona en el PDF el pasaje de la ficha 12: «…»*, con el comienzo de la cita para que la encuentres.
 
-2. Busca el pasaje y selecciónalo.
+2. Busca el pasaje y selecciónalo. ⌘F ayuda: busca unas palabras de la cita.
 
 3. El botón dice ahora **Vincular a la ficha 12 · p. 70**. Púlsalo.
 
@@ -92,5 +153,5 @@ Si el PDF es una imagen escaneada sin reconocimiento de texto (OCR), no se puede
 Pásalo por una herramienta de OCR y vuelve a adjuntarlo con **Editar → Cambiar PDF…** Como es el mismo documento, la paginación y las fichas siguen valiendo. Ver [Problemas frecuentes](/organon/problemas-frecuentes/#el-pdf-no-deja-seleccionar-texto) para opciones de OCR.
 
 <Aside type="tip">
-Lee con el panel lateral abierto en la lista de fichas: ver qué marcaste ya en esa fuente evita fichas repetidas.
+Lee con el panel lateral abierto en la pestaña **Fichas**: ver qué marcaste ya en esa fuente evita fichas repetidas.
 </Aside>

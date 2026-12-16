@@ -2,23 +2,12 @@
 title: Fichero y Google Sheets
 description: Usar la tabla del Fichero, importar una hoja de cálculo en CSV y exportarla sin perder columnas.
 sidebar:
-  order: 6
+  order: 8
 ---
 
 import { Steps, Aside } from '@astrojs/starlight/components'
 
-La pestaña **Fichero** muestra las fichas de un fichero en una tabla, como una hoja de cálculo. Esta guía explica cómo trabajar en ella y cómo ir y volver entre Organon y Google Sheets (o Excel, o LibreOffice).
-
-## La tabla
-
-- **Ficheros:** arriba, uno por pestaña, con su número de fichas y su marcador (`f.`). **+ Nuevo fichero** crea otro; **Nombre y marcador** cambia el del fichero actual.
-- **Buscar en todas las columnas…:** busca en lo que se ve en la tabla, sin distinguir mayúsculas ni acentos («individuacion» encuentra «Individuación»).
-- **Todos los tags:** filtra por un tag.
-- **Todas las fuentes:** filtra por fuente, o por **Sin fuente vinculada** para encontrar las fichas que no se pueden citar todavía.
-- **+ Ficha:** crea una ficha a mano.
-- **Columnas:** arrastra el borde de un encabezado para cambiar su ancho; doble clic lo devuelve al ancho normal. El ancho se guarda con el fichero.
-
-Un clic en una fila abre la ficha en el panel lateral para editarla. El título de la fuente y el autor que se ven en la tabla salen de la fuente vinculada; si la ficha no tiene fuente, la tabla lo indica.
+La sección **Fichero** muestra las fichas de un fichero en una tabla, como una hoja de cálculo. Esta guía explica cómo ir y volver entre Organon y Google Sheets (o Excel, o LibreOffice) con archivos CSV. Para ordenar, filtrar, reordenar filas y crear columnas propias en la tabla, ver [Trabajar en el Fichero](/organon/guias/trabajar-en-el-fichero/).
 
 ## Importar una hoja de Google Sheets
 
@@ -55,8 +44,9 @@ Organon reconoce estos encabezados (sin importar mayúsculas, acentos ni signos)
 | Página | `Página`, `Páginas`, `Pág.`, `Págs.`, `p`, `pp`, `Page` |
 | Obra canónica / referencias | `Obra canónica`, `Referencias`, `Referencia` |
 | Notas | `Notas`, `Nota`, `Comentarios` |
+| Veces usada (se ignora: es calculada) | `Veces usada`, `Veces citada`, `Usos` |
 
-Cualquier otra columna se asigna a **Otra columna (se conserva tal cual)**. Puedes cambiar cualquier asignación en el desplegable. Cada campo va en una sola columna: si asignas *Cita* a una columna, la que la tenía pasa a *Otra columna*.
+Cualquier otra columna se asigna a **Otra columna (se conserva tal cual)** y queda en el fichero como una [columna propia](/organon/guias/trabajar-en-el-fichero/#columnas-propias) de texto: se ve en la tabla, se edita en la ficha y se puede convertir después en número, fecha, casilla o lista. Puedes cambiar cualquier asignación en el desplegable. Cada campo va en una sola columna: si asignas *Cita* a una columna, la que la tenía pasa a *Otra columna*.
 
 ### Qué pasa con cada dato
 
@@ -64,7 +54,7 @@ Cualquier otra columna se asigna a **Otra columna (se conserva tal cual)**. Pued
 - **Tags:** se separan por comas, punto y coma o saltos de línea.
 - **Autor** y **Título de la fuente:** sirven para buscar la fuente en la Biblioteca y además se guardan tal cual, para exportarlos igual.
 - **Página:** se guarda como página escrita a mano.
-- **Otras columnas:** se guardan con la ficha y se pueden editar en el formulario, en *Otras columnas de la hoja*.
+- **Otras columnas:** se guardan con la ficha y se editan en su formulario, como cualquier columna propia.
 
 ### Fuentes
 
@@ -92,6 +82,7 @@ Si sigues editando la hoja en Sheets, puedes reimportarla en el mismo fichero. E
 - Las filas cuyo ID ya existe **actualizan** esa ficha. La ficha conserva su pasaje marcado en el PDF y, si la hoja no reconoce la fuente, la que tenía.
 - Las filas con un ID nuevo se **añaden**.
 - Las fichas que ya no están en la hoja **no se borran**.
+- Las columnas propias **conservan su tipo, sus opciones, su ancho y si están ocultas**: si convertiste *Estado* en una lista, sigue siéndolo.
 
 Si desmarcas la casilla, las filas con un ID repetido se añaden como fichas nuevas con otro número. Organon te avisa de cuántas son.
 
@@ -99,8 +90,10 @@ Si desmarcas la casilla, las filas con un ID repetido se añaden como fichas nue
 
 En **Fichero**, **Exportar CSV** guarda el fichero actual en un CSV:
 
-- Con **las mismas columnas, en el mismo orden y con los mismos encabezados** que tenía tu hoja.
-- Ordenado por ID.
+- Con **las columnas del fichero, en su orden y con sus encabezados**: las mismas que tenía tu hoja, más las que hayas añadido en **Columnas…** Las columnas ocultas también salen; las quitadas, no.
+- En el **orden manual** de las filas (el de la tabla sin ordenar por ninguna columna).
+- Las casillas como `TRUE` / `FALSE`, que Google Sheets reconoce como casillas.
+- **Veces usada** sale con su valor del momento (al reimportar se ignora).
 - En el formato que Google Sheets lee y escribe (comillas solo donde hacen falta, saltos de línea dentro de las celdas respetados).
 
 Para llevarlo a Sheets: *Archivo → Importar → Subir*, y elige **Reemplazar la hoja actual**.

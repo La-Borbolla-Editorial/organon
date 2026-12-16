@@ -1,6 +1,6 @@
 ---
 title: Archivos del proyecto
-description: El formato de organon.json, fuentes.json y fichas.json, la carpeta de PDF y la de textos, y qué datos salen del equipo.
+description: El formato de organon.json, fuentes.json, fichas.json y marcas.json, las carpetas de PDF, recortes y textos, y qué datos salen del equipo.
 sidebar:
   order: 3
 ---
@@ -12,15 +12,18 @@ Tesis/
 ├── organon.json
 ├── fuentes.json
 ├── fichas.json
+├── marcas.json
 ├── pdfs/
 │   ├── pini2005-3f2a9c1e.pdf
 │   └── .papelera/
+├── recortes/
+│   └── 9c41d0e2-….png
 └── escritura/
     ├── Capítulo 2.md
     └── .papelera/
 ```
 
-Los tres JSON se escriben con sangría de dos espacios, una propiedad por línea, y las coordenadas redondeadas a 4 decimales. Cada escritura es atómica: el archivo se reemplaza entero de una vez, así que un corte de luz no deja un JSON a medias.
+Los JSON se escriben con sangría de dos espacios, una propiedad por línea, y las coordenadas redondeadas a 4 decimales. Cada escritura es atómica: el archivo se reemplaza entero de una vez, así que un corte de luz no deja un JSON a medias.
 
 <aside>
 
@@ -39,7 +42,10 @@ Ajustes del proyecto y lista de ficheros.
     "style": "chicago-short",
     "locale": "es-ES",
     "lastFichero": "general",
-    "lastDraft": "Capítulo 2"
+    "lastDraft": "Capítulo 2",
+    "colorResaltado": "verde",
+    "lector:3f2a9c1e-…": "{\"scale\":1.25,\"page\":20}",
+    "vista:general": "{\"sort\":{\"header\":\"Página\"},\"filters\":{}}"
   },
   "ficheros": [
     {
@@ -55,7 +61,9 @@ Ajustes del proyecto y lista de ficheros.
         { "header": "Paper/Texto", "field": "fuente" },
         { "header": "Página", "field": "pageLabel" },
         { "header": "Obra Canónica", "field": "referencia" },
-        { "header": "Notas", "field": "notas" }
+        { "header": "Notas", "field": "notas" },
+        { "header": "Veces usada", "field": "usos" },
+        { "header": "Estado", "field": "extra", "kind": "lista", "options": ["Pendiente", "En curso", "Lista"] }
       ]
     }
   ]
@@ -65,11 +73,49 @@ Ajustes del proyecto y lista de ficheros.
 | Campo | Qué es |
 | --- | --- |
 | `format` | Versión del formato. Organon se niega a abrir un proyecto con un formato más nuevo que el suyo. |
-| `settings` | Ajustes del proyecto: `style` y `locale` (estilo e idioma de las citas), y el último fichero y el último texto abiertos. |
+| `settings` | Ajustes del proyecto (ver la tabla de abajo). Todos los valores son texto. |
 | `ficheros[].marker` | El [marcador](/organon/conceptos/fichas-y-ficheros/#ficheros) del fichero. |
-| `ficheros[].columns` | Las columnas de la tabla y del CSV, en orden. `header` es el encabezado; `field`, el campo de la ficha (`num`, `notaPermanente`, `cita`, `tags`, `autor`, `fuente`, `pageLabel`, `referencia`, `notas` o `extra`); `width`, el ancho en píxeles si lo cambiaste. |
+| `ficheros[].columns` | Las columnas de la tabla y del CSV, en orden. Ver [Columnas de un fichero](#columnas-de-un-fichero). |
+
+### Claves de `settings`
+
+| Clave | Qué guarda |
+| --- | --- |
+| `style`, `locale` | El estilo y el idioma de las citas |
+| `lastFichero`, `lastDraft` | El último fichero y el último texto abiertos |
+| `colorResaltado` | El último color de resaltado que usaste |
+| `lectorPestana`, `lectorIndice` | La pestaña del panel lateral del lector (Fichas o Marcas) y si el panel de índice y hojas estaba abierto |
+| `lector:<id de la fuente>` | Dónde dejaste cada PDF: hoja, punto de la hoja y zoom |
+| `vista:<id del fichero>` | El orden por columna y los filtros de cada fichero |
+| `anotaciones:<id de la fuente>` | Si ya importaste las anotaciones de ese PDF (`importadas`) o dijiste que no (`no`) |
 
 Los valores posibles de `style` son `chicago-short`, `chicago-notes`, `chicago-author-date`, `apa` y `mla`; los de `locale`, `es-ES` y `en-US`.
+
+### Columnas de un fichero
+
+Cada fichero tiene su lista `columns`, en el orden de la tabla. Se editan en **Columnas…** (ver [Trabajar en el Fichero](/organon/guias/trabajar-en-el-fichero/#columnas-propias)), pero también se pueden escribir a mano:
+
+```json
+"columns": [
+  { "header": "ID", "field": "num" },
+  { "header": "Cita", "field": "cita", "width": 400 },
+  { "header": "Referencias", "field": "referencia", "hidden": true },
+  { "header": "Estado", "field": "extra", "kind": "lista", "options": ["Pendiente", "En curso", "Lista"] },
+  { "header": "Revisada", "field": "extra", "kind": "casilla" },
+  { "header": "Leída", "field": "extra", "kind": "fecha" }
+]
+```
+
+| Propiedad | Qué es |
+| --- | --- |
+| `header` | El nombre de la columna, único en el fichero. Es también el encabezado del CSV. |
+| `field` | El campo de la ficha que muestra: `num`, `notaPermanente`, `cita`, `tags`, `autor`, `fuente`, `pageLabel`, `referencia`, `notas`, `usos` (*Veces usada*, calculada), o `extra` para una columna propia. |
+| `kind` | Solo en columnas propias: `texto` (si falta), `numero`, `fecha` (AAAA-MM-DD), `casilla` o `lista`. |
+| `options` | Las opciones de una columna `lista`. |
+| `hidden` | `true` si está oculta en la tabla. Se sigue viendo en la ficha y se exporta. |
+| `width` | El ancho en píxeles, si lo cambiaste. |
+
+Los valores de las columnas propias se guardan en cada ficha, en `extra`, por nombre de columna. Si renombras una columna a mano, renombra también esa clave en las fichas (desde **Columnas…** se hace solo).
 
 ## fuentes.json
 
@@ -141,7 +187,9 @@ Los valores posibles de `style` son `chicago-short`, `chicago-notes`, `chicago-a
       "tags": ["individuación", "TEXTO CLAVE"],
       "referencia": "",
       "notas": "",
-      "extra": { "Paper/Texto": "Scotus on Individuation" },
+      "extra": { "Paper/Texto": "Scotus on Individuation", "Estado": "Lista", "Revisada": "sí" },
+      "orden": 51,
+      "color": "verde",
       "createdAt": "2026-03-14T10:22:05.118Z",
       "updatedAt": "2026-03-14T10:24:40.002Z"
     }
@@ -158,11 +206,69 @@ Los valores posibles de `style` son `chicago-short`, `chicago-notes`, `chicago-a
 | `pageManual` | `true` si la página se escribió a mano (o vino de un CSV): Organon no la recalcula al cambiar la paginación. |
 | `anchor` | La posición en el PDF, o `null`. `start` y `end` son la hoja (desde 1) y la mitad (`0` izquierda, `1` derecha) donde empieza y termina; `exact`, el texto tal como salió del PDF; `rects`, los rectángulos del resaltado en coordenadas relativas a la página (x, y, ancho, alto, de 0 a 1). |
 | `referencia` | El campo *Obra canónica / referencias*. |
-| `extra` | Columnas del CSV que Organon no interpreta, y el autor y título originales, por encabezado. |
+| `extra` | Los valores de las columnas propias y de las columnas del CSV que Organon no interpreta, y el autor y título originales, por encabezado. |
+| `orden` | Su posición en el [orden manual](/organon/guias/trabajar-en-el-fichero/#orden-manual) del fichero. Sin él, la ficha va en el lugar de su número. |
+| `color` | El color de su resaltado en el PDF: `amarillo` (si falta), `verde`, `azul`, `rosa`, `naranja` o `morado`. |
+| `imagen` | Si la ficha nació de un recorte, el nombre de su imagen en `recortes/`. |
+
+## marcas.json
+
+Las [marcas](/organon/guias/resaltados-notas-y-recortes/) del PDF que no son fichas: resaltados, notas al margen y recortes.
+
+```json
+{
+  "format": 1,
+  "marcas": [
+    {
+      "id": "5d0e…",
+      "sourceId": "3f2a9c1e-…",
+      "kind": "resaltado",
+      "anchor": { "start": { "page": 20, "half": 0 }, "end": { "page": 20, "half": 0 }, "exact": "…", "rects": [ … ] },
+      "color": "rosa",
+      "createdAt": "2026-03-14T10:30:00.000Z",
+      "updatedAt": "2026-03-14T10:30:00.000Z"
+    },
+    {
+      "id": "77aa…",
+      "sourceId": "3f2a9c1e-…",
+      "kind": "nota",
+      "page": 21,
+      "at": [0.82, 0.14],
+      "texto": "¿Contra Enrique de Gante?"
+    },
+    {
+      "id": "9c41d0e2-…",
+      "sourceId": "3f2a9c1e-…",
+      "kind": "recorte",
+      "page": 22,
+      "rect": [0.12, 0.40, 0.76, 0.22],
+      "imagen": "9c41d0e2-….png"
+    }
+  ]
+}
+```
+
+(En el ejemplo, las dos últimas marcas omiten `createdAt` y `updatedAt` para abreviar.)
+
+| Campo | Qué es |
+| --- | --- |
+| `kind` | `resaltado`, `nota` o `recorte`. |
+| `anchor` | Resaltado: el pasaje, con el mismo formato que el `anchor` de una ficha. |
+| `color` | Resaltado: su color. |
+| `page` | Nota y recorte: la hoja del PDF (desde 1). |
+| `at` | Nota: el punto de la hoja, de 0 a 1 desde la esquina superior izquierda. |
+| `rect` | Recorte: el rectángulo (x, y, ancho, alto, de 0 a 1). |
+| `texto` | Nota: su texto. Resaltado importado: su comentario. |
+| `imagen` | Recorte: el archivo PNG en `recortes/`. |
+| `origen` | Si la marca se importó de una anotación del PDF, cuál, para no importarla dos veces. |
+
+## recortes/
+
+Las imágenes PNG de los recortes, nombradas por el `id` de la marca. Si conviertes el recorte en ficha, la ficha se queda con la imagen (campo `imagen`).
 
 ## pdfs/
 
-Copias de los PDF adjuntos. El nombre se forma con la clave de la fuente y el comienzo de su `id` (`pini2005-3f2a9c1e.pdf`). Organon no modifica nunca el contenido de un PDF: los resaltados están en `fichas.json`, no en el archivo.
+Copias de los PDF adjuntos. El nombre se forma con la clave de la fuente y el comienzo de su `id` (`pini2005-3f2a9c1e.pdf`). Organon no modifica nunca el contenido de un PDF: las fichas y las marcas están en `fichas.json` y `marcas.json`, no en el archivo. **Exportar PDF con marcas** guarda una copia aparte.
 
 `pdfs/.papelera/` guarda los PDF quitados de sus fuentes hasta que vacíes la papelera.
 

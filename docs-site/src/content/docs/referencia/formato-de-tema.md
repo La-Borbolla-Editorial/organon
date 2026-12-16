@@ -106,12 +106,24 @@ Organon ignora las claves que no conoce y los valores que no son válidos (se us
 | --- | --- | --- |
 | `marca` | Ficha activa | `#e0a030` |
 | `marcaFondo` | Ficha activa: fondo | `#fffaf0` |
-| `resaltado` | Resaltado en el PDF | `#ffe27a` |
-| `resaltadoActivo` | Resaltado activo | `#ffbf47` |
-| `resaltadoNuevo` | Selección nueva en el PDF | `#a9d5ff` |
 | `citaInsertadaFondo` | {f. N}: fondo | `#fdeebf` |
 | `citaInsertadaTexto` | {f. N}: texto | `#6b4a00` |
 | `notaFondo` | [f. N]: fondo | `#e2edf8` |
 | `notaTexto` | [f. N]: texto | `#1f4d7a` |
 | `fichaAsomadaFondo` | Ficha en el texto: fondo | `#fbf7ea` |
 | `fichaAsomadaLinea` | Ficha en el texto: borde | `#e7c873` |
+
+### Resaltados del PDF
+
+Los seis colores con que se pintan los resaltados y las fichas en el PDF (ver [Resaltados, notas y recortes](/organon/guias/resaltados-notas-y-recortes/)). Organon guarda en cada marca el *nombre* del color, no el tono: si cambias `resaltadoVerde` en tu tema, todos los resaltados verdes cambian con él.
+
+| Clave | Qué colorea | Organon |
+| --- | --- | --- |
+| `resaltado` | Resaltado amarillo (el de siempre) | `#ffe27a` |
+| `resaltadoVerde` | Resaltado verde | `#b5e3a0` |
+| `resaltadoAzul` | Resaltado azul | `#9fd0f7` |
+| `resaltadoRosa` | Resaltado rosa | `#f9b8d3` |
+| `resaltadoNaranja` | Resaltado naranja | `#ffc285` |
+| `resaltadoMorado` | Resaltado morado | `#d4bdf5` |
+| `resaltadoActivo` | Borde del resaltado activo | `#c0392b` |
+| `resaltadoNuevo` | Selección nueva en el PDF (aún sin resaltar) | `#c9ccd2` |
