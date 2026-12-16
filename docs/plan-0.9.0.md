@@ -56,6 +56,9 @@ proyecto y las acciones de Organon. Con ↑ y ↓ eliges un resultado, con Intro
 
 ## 2. El texto de los PDF
 
+> Pendiente: 0.9.0 salió el 16 dic 2026 con el bloque 1 y la ortografía del sistema. Los bloques 2
+> y 3 quedan para una versión posterior.
+
 Para buscar dentro de los PDF hay que extraer antes su texto, y eso es lento: unos segundos por
 PDF. Organon lo hará una vez por PDF y lo guardará en un índice.
 

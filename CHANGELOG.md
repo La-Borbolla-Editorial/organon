@@ -1,6 +1,6 @@
 # Cambios
 
-## 0.9.0 (en curso)
+## 0.9.0
 
 - **Buscador (⌘O).** Una barra en medio de la ventana, desde cualquier sección, que busca en las
   fichas, los textos de Escritura y las fuentes, y ofrece las acciones comunes (Nueva ficha, Nueva
