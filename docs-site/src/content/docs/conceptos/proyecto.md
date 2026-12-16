@@ -12,7 +12,9 @@ Tesis/
 ├── organon.json      ← ajustes del proyecto y sus ficheros
 ├── fuentes.json      ← la biblioteca: metadatos, PDF adjunto y paginación
 ├── fichas.json       ← todas las fichas
+├── marcas.json       ← resaltados, notas y recortes del PDF que no son fichas
 ├── pdfs/             ← los PDF adjuntos (y .papelera/ con los quitados)
+├── recortes/         ← las imágenes de los recortes
 └── escritura/        ← tus textos, un .md por texto (y .papelera/)
 ```
 

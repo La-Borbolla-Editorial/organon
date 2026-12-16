@@ -1,0 +1,166 @@
+---
+title: Resaltados, notas y recortes
+description: Marcar el PDF sin hacer fichas, convertir marcas en fichas, la pestaña Marcas, e importar y exportar anotaciones de Zotero, Vista Previa o el iPad.
+sidebar:
+  order: 6
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components'
+
+No todo lo que marcas al leer merece una ficha. Organon distingue las **fichas**, que se citan, de las **marcas**, que sirven para leer: resaltados de colores, notas al margen y recortes de imágenes. Una marca se puede convertir en ficha cuando la necesites.
+
+Todo esto ocurre en el [lector](/organon/guias/leer-y-marcar/). **Tus PDF no se modifican nunca:** las marcas se guardan en `marcas.json`, en la carpeta del proyecto, igual que las fichas en `fichas.json`.
+
+## Resaltar un pasaje
+
+<Steps>
+
+1. Selecciona el pasaje en el PDF. La selección nueva se pinta en gris, para no confundirla con un resaltado.
+
+2. Junto a **+ Ficha · p. 69** aparecen seis puntos de color: amarillo, verde, azul, rosa, naranja y morado.
+
+3. Pulsa un color. El pasaje queda resaltado con él, sin abrir ningún formulario.
+
+</Steps>
+
+Organon recuerda el último color que usaste y lo marca en la fila. **Los colores no significan nada para Organon:** decide tú qué quiere decir cada uno. Por ejemplo:
+
+| Color | Un uso posible |
+| --- | --- |
+| Amarillo | Lo importante |
+| Verde | Definiciones |
+| Azul | Ejemplos y casos |
+| Rosa | Objeciones, lo que no te convence |
+| Naranja | Para revisar o buscar después |
+| Morado | Referencias a otros autores |
+
+El tono exacto de cada color lo pone el tema. Si cambias el verde en un tema, todos los resaltados verdes cambian con él (ver [Formato de los temas](/organon/referencia/formato-de-tema/#resaltados-del-pdf)).
+
+### El globo de un resaltado
+
+Un clic en un resaltado abre su globo, con:
+
+- Los seis colores, para **cambiarlo** de color.
+- El comienzo del pasaje.
+- El comentario, si el resaltado vino importado de otro programa con uno.
+- **Hacer ficha** y **Eliminar**.
+
+Esc o un clic fuera lo cierran.
+
+## Convertir un resaltado en ficha
+
+En el globo del resaltado, pulsa **Hacer ficha**. Se abre el formulario de una ficha nueva que hereda:
+
+- el pasaje y su posición en el PDF,
+- la cita (el texto resaltado),
+- la página calculada,
+- el color.
+
+Escribe la nota permanente y los tags, y pulsa **Guardar ficha**. El resaltado suelto desaparece: ahora es la ficha la que pinta el pasaje, con el mismo color.
+
+<Aside type="tip">
+Una forma cómoda de trabajar: lee un capítulo entero resaltando con colores, sin detenerte a escribir fichas. Después abre la pestaña **Marcas**, filtra por tu color de «lo importante» y convierte en fichas solo esos pasajes.
+</Aside>
+
+## El color de las fichas
+
+Las fichas también tienen color en el PDF. Por defecto es amarillo; se cambia en el formulario de la ficha, en **Color en el PDF**. Una ficha hecha desde un resaltado conserva el color del resaltado.
+
+## Notas al margen
+
+<Steps>
+
+1. Pulsa **✎ Nota** en la barra del lector. El cursor cambia.
+
+2. Haz clic en la hoja donde quieras dejar la nota.
+
+3. Escribe en el globo que se abre y pulsa **Listo** (o haz clic fuera).
+
+</Steps>
+
+La nota queda como un icono en ese punto de la hoja; un clic la abre para leerla, editarla o **Eliminarla**. Una nota que se cierra vacía no se guarda. Esc sale del modo nota sin dejar ninguna.
+
+Las notas al margen son para leer, no para citar: no tienen botón **Hacer ficha**. Si una nota se convierte en idea, escribe la ficha a mano (⌘N en el lector crea una ficha en blanco con la página que estás leyendo).
+
+## Recortes
+
+Un recorte guarda como imagen un trozo de la hoja: una tabla, un esquema, una fórmula, un manuscrito o un escaneo sin texto que no se puede seleccionar.
+
+<Steps>
+
+1. Pulsa **▭ Recorte** en la barra del lector.
+
+2. Arrastra un rectángulo sobre la hoja.
+
+3. Al soltar, Organon guarda la imagen y abre su globo, con la imagen, **Hacer ficha** y **Eliminar**.
+
+</Steps>
+
+La imagen se guarda como PNG en la carpeta `recortes/` del proyecto. Esc cancela el recorte en curso.
+
+**Hacer ficha** desde un recorte abre una ficha con la imagen arriba (**Recorte del PDF**). Como no hay texto que copiar, el campo de la cita se llama **Cita o descripción (opcional)**: puedes transcribir lo que dice la imagen o describirla. La página se calcula como siempre. En el PDF, una ficha que nació de un recorte se marca con su recuadro, no con un resaltado, y en la lista de fichas se ve su imagen.
+
+<Aside type="caution">
+Eliminar un recorte borra también su imagen de `recortes/` (no pasa por la papelera). Siempre se puede volver a recortar del PDF.
+</Aside>
+
+## La pestaña Marcas
+
+En el panel lateral del lector, junto a **Fichas**, está la pestaña **Marcas**. Reúne todo lo marcado en ese PDF, **en el orden del documento**: resaltados, notas, recortes y fichas.
+
+- **Filtros por tipo:** *Resaltados*, *Notas*, *Recortes* y *Fichas*, cada uno con su cantidad. Puedes activar varios.
+- **Filtros por color:** los seis puntos. Las notas y los recortes no tienen color, así que con un filtro de color solo quedan resaltados y fichas.
+- **Quitar filtros** vuelve a mostrarlo todo.
+- **Un clic** en cualquier marca salta a ella en el PDF y abre su globo (o, si es una ficha, la ficha).
+
+Organon recuerda qué pestaña dejaste abierta.
+
+Arriba de la pestaña están los dos botones de entrada y salida: **Importar del PDF** y **Exportar PDF con marcas…**
+
+## Importar las anotaciones del PDF
+
+Si ya habías subrayado el PDF en Zotero, en Vista Previa, en el iPad o en Acrobat, esas anotaciones viven dentro del archivo. Organon puede copiarlas como marcas suyas.
+
+**Al abrir un PDF que trae anotaciones**, el lector lo avisa:
+
+> Este PDF trae 37 anotaciones (resaltados o notas de Zotero, Vista Previa…). ¿Las copio como marcas? El PDF no se toca.
+
+- **Importarlas** las copia.
+- **Ahora no** deja el aviso para otra vez; no vuelve a preguntar por ese PDF, pero puedes importarlas cuando quieras con **Marcas → Importar del PDF**.
+
+Qué se importa:
+
+| En el PDF | En Organon |
+| --- | --- |
+| Resaltado, subrayado, subrayado ondulado, tachado | Resaltado, con su texto y el color más parecido de los seis |
+| Comentario del resaltado | El comentario del resaltado (se ve en su globo) |
+| Nota (globo o texto libre sobre la hoja) | Nota al margen, en el mismo punto |
+
+Los rojos y magentas pasan a rosa, y los grises a amarillo. Organon anota de qué anotación salió cada marca, así que **importar dos veces no duplica nada**: la segunda vez dice *Las anotaciones de este PDF ya estaban importadas*. Si el PDF no trae nada que importar, también lo dice.
+
+Después, las marcas importadas son marcas como cualquier otra: puedes cambiarles el color, eliminarlas o hacer fichas con ellas.
+
+<Aside type="note">
+Organon no muestra las anotaciones originales del PDF encima de las suyas: las ves una vez importadas, como marcas. Así no aparecen dos veces.
+</Aside>
+
+## Exportar una copia con las marcas
+
+**Marcas → Exportar PDF con marcas…** guarda una **copia** del PDF con todas tus marcas convertidas en anotaciones estándar de PDF, que se ven en Vista Previa, Zotero, Acrobat o el iPad:
+
+- Los resaltados y las fichas, como resaltados de su color.
+- Las notas al margen, como notas.
+- Los recortes, como un recuadro del color de acento.
+- Cada ficha lleva su número y su nota permanente como comentario.
+
+Organon propone el nombre `pini2005 (con marcas).pdf` y te deja elegir dónde guardarlo. El PDF del proyecto no cambia.
+
+Si habías importado las anotaciones del PDF, la copia lleva las de Organon **en su lugar**: las originales se quitan de la copia para que no salgan dos veces.
+
+Usos típicos:
+
+- Mandar a tu director o directora el artículo con tus subrayados y tus fichas.
+- Leer en el iPad lo que marcaste en Organon.
+- Archivar una versión anotada fuera del proyecto.
+
+Para sacar las fichas en una tabla, exporta el fichero a CSV (ver [Fichero y Google Sheets](/organon/guias/fichero-y-google-sheets/#exportar-a-csv)).

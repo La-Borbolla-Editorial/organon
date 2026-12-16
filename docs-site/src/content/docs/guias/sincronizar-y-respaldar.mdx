@@ -2,7 +2,7 @@
 title: Sincronizar y respaldar
 description: Tener un proyecto en varios equipos con Dropbox, iCloud u OneDrive, versionarlo con git y hacer copias de seguridad.
 sidebar:
-  order: 10
+  order: 13
 ---
 
 import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components'
@@ -57,6 +57,8 @@ Algunas recomendaciones:
   ```
 
   Si los excluyes, las fichas siguen funcionando en otro equipo en cuanto copies los PDF a `pdfs/` con el mismo nombre.
+
+  No excluyas `recortes/`: las imágenes de los recortes no se pueden recuperar del PDF sin volver a recortar, y suelen ocupar poco.
 
 - **Excluye las papeleras** si no quieres guardarlas:
 

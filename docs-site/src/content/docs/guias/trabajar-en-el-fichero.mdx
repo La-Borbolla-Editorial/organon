@@ -1,0 +1,123 @@
+---
+title: Trabajar en el Fichero
+description: La tabla de fichas como una hoja de cálculo. Ordenar y filtrar por columna, reordenar filas, columnas propias y la columna «Veces usada».
+sidebar:
+  order: 7
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components'
+
+La sección **Fichero** (⌘2) muestra las fichas de un fichero en una tabla que se maneja como una hoja de cálculo. Esta guía cubre el trabajo en la tabla. Para importar y exportar CSV, ver [Fichero y Google Sheets](/organon/guias/fichero-y-google-sheets/).
+
+## La tabla
+
+- **Ficheros:** arriba, uno por pestaña, con su número de fichas y su marcador (`f.`). **+ Nuevo fichero** crea otro; **Nombre y marcador** cambia el del fichero actual.
+- **Buscar en las columnas visibles…:** busca en lo que se ve en la tabla, sin distinguir mayúsculas ni acentos («individuacion» encuentra «Individuación»). Las columnas ocultas no cuentan.
+- **+ Ficha** (o **⌘N**): crea una ficha a mano.
+- **Columnas…:** añade, quita, renombra, reordena y oculta columnas (ver [más abajo](#columnas-propias)).
+- **Anchos:** arrastra el borde de un encabezado para cambiar el ancho de su columna; doble clic lo devuelve al ancho normal. El ancho se guarda con el fichero.
+
+Un clic en una fila abre la ficha en el panel lateral para editarla. El título de la fuente y el autor que se ven en la tabla salen de la fuente vinculada; si la ficha no tiene fuente, la tabla lo indica.
+
+## Ordenar y filtrar por columna
+
+Cada encabezado abre un menú (**Ordenar y filtrar**). Arriba se ordena; debajo se filtra. El filtro depende del tipo de columna:
+
+| Columna | Ordenar | Filtrar |
+| --- | --- | --- |
+| Texto (nota permanente, cita, notas, página, referencia, columnas propias de texto) | A → Z / Z → A | **Contiene…**, y *Todas* / *Vacías* / *Con algo* |
+| Valores (tags, autor, fuente, columnas de lista y de casilla) | A → Z / Z → A | Una casilla por valor, con cuántas fichas lo tienen. *Todos* / *Ninguno*, y **Buscar un valor…** si hay muchos |
+| Número (ID, columnas de número, *Veces usada*) | 1 → 9 / 9 → 1 | **Desde** / **Hasta** (ambos incluidos), y *Todas* / *Vacías* / *Con algo* |
+| Fecha (columnas de fecha) | Antiguas primero / Recientes primero | **Desde** / **Hasta** con calendario, y *Todas* / *Vacías* / *Con algo* |
+
+### Cómo ordena
+
+- **Los números, como números:** 2 va antes que 10.
+- **Las fechas, por fecha**, escritas en cualquier formato habitual: `14/03/2026`, `14-3-26`, `2026-03-14`. El día va primero.
+- **Los números con separador de miles** se entienden: «1.000» es mil; «1.000,5» y «1,000.5» también se leen bien.
+- **Las celdas vacías van siempre al final**, en los dos sentidos.
+
+Mientras la tabla está ordenada por una columna, sobre ella aparece la etiqueta **Ordenado por Página ↑ ×**. Pulsarla (o **Orden manual** en el menú) vuelve al orden manual.
+
+### Cómo filtra
+
+- Los filtros **se suman** a la búsqueda y entre sí: una ficha se ve si pasa todos.
+- Cada filtro activo se ve como una etiqueta sobre la tabla (**Tags ×**). Pulsarla lo quita; con varios, **Quitar filtros** los quita todos. El encabezado de una columna filtrada lleva una marca.
+- **Por valores:** lo que se guarda son los valores que **ocultas**, no los que se ven. Así, un tag, una opción o una fuente nuevos aparecen siempre, aunque el filtro ya estuviera puesto. En la columna **Tags**, una ficha con varios tags se ve si alguno de ellos no está oculto.
+- **Fuente** se filtra por la fuente vinculada; la opción vacía son las fichas **sin fuente**, las que todavía no se pueden citar.
+
+**Cada fichero recuerda su orden y sus filtros**, aunque cierres Organon.
+
+Si guardas una ficha que los filtros ocultan, no desaparece sin más: Organon avisa (*Ficha 12 guardada. No se ve porque la búsqueda o los filtros la ocultan.*) y ofrece **Quitar búsqueda y filtros**. Si ninguna ficha pasa los filtros, la tabla lo dice y ofrece **Quitarlos**.
+
+### Ejemplos
+
+- **Lo que falta por citar del capítulo 2:** filtra *Tags* dejando solo `cap2` y *Veces usada* en *Sin usar*.
+- **Fichas sin página:** en *Página*, elige *Vacías*.
+- **Fichas de Escoto, por página:** en *Autor* deja solo Escoto; ordena *Página* de 1 a 9.
+- **Lo leído en marzo:** en una columna propia de fecha *Leída*, **Desde** 2026-03-01 **Hasta** 2026-03-31.
+
+## Orden manual
+
+Sin ordenar por ninguna columna, la tabla está en **orden manual**: el que tú le das.
+
+- **Con el ratón:** al pasar sobre una fila aparece a su izquierda el asa **⠿**. Arrástrala a donde quieras.
+- **Con el teclado:** selecciona la fila con Tab y pulsa **Alt+↑** o **Alt+↓**.
+
+Puedes mover filas con filtros puestos. Mientras la tabla está ordenada por una columna, no: primero vuelve al orden manual.
+
+**El número de una ficha no cambia nunca al moverla.** El número es lo que escribes en tus textos (`{f. 51}`); el orden manual es solo dónde la ves. Una ficha nueva va en el lugar de su número, al final. El CSV se exporta en el orden manual.
+
+<Aside type="tip">
+El orden manual sirve para preparar un capítulo: pon las fichas en el orden del argumento antes de escribir. En Escritura, la lista de fichas para insertar sigue ese mismo orden.
+</Aside>
+
+## Columnas propias
+
+Además de los campos de Organon, un fichero puede tener columnas tuyas: un estado, una fecha de lectura, una casilla de «revisada», una prioridad. Aparecen en la tabla, como campos en el formulario de la ficha y en el CSV.
+
+<Steps>
+
+1. Pulsa **Columnas…**. Se abre la lista de columnas del fichero, en el orden de la tabla.
+
+2. Pulsa **+ Columna propia**.
+
+3. Escribe su nombre y elige su tipo:
+
+   | Tipo | En la ficha | En el CSV |
+   | --- | --- | --- |
+   | **Texto** | Un campo de texto | El texto |
+   | **Número** | Un campo numérico | El número |
+   | **Fecha** | Un calendario | AAAA-MM-DD |
+   | **Casilla (sí / no)** | Una casilla | `TRUE` / `FALSE` (Google Sheets las reconoce como casillas) |
+   | **Lista de opciones** | Un desplegable | La opción |
+
+4. Para una lista, escribe las opciones en **Opciones, una por línea**: `Pendiente`, `En curso`, `Lista`.
+
+5. Ajusta el orden con **↑** y **↓** y pulsa **Guardar columnas**.
+
+</Steps>
+
+En el mismo diálogo, para cualquier columna:
+
+- **Renombrar:** cambia el nombre. Los valores de las fichas pasan al nombre nuevo, y la columna conserva su filtro y su orden.
+- **Visible:** desmarcada, la columna se oculta en la tabla. Se sigue viendo en la ficha y se sigue exportando.
+- **Eliminar** (columnas propias): borra la columna y lo que tenga escrito. Organon avisa antes cuántas fichas tienen algo en ella.
+- **Quitar** (campos de Organon): la columna deja de verse en la tabla y en el CSV, pero el campo sigue en cada ficha. Se recupera con **Añadir un campo de Organon…**
+- **ID**, **Autor** y **Paper/Texto** venidos de un CSV **solo se pueden ocultar**, no quitar: guardan lo que identifica a una ficha sin fuente y lo que usa la vinculación automática.
+
+Con cambios sin guardar, Esc, **Cancelar** o un clic fuera preguntan antes de descartarlos.
+
+Las columnas también se pueden escribir a mano en `organon.json` (ver [Archivos del proyecto](/organon/referencia/archivos-del-proyecto/#columnas-de-un-fichero)).
+
+## La columna «Veces usada»
+
+**Veces usada** dice cuántas veces citan cada ficha tus textos de Escritura, sumando `{f. N}` y `[f. N]` de todos los textos. Se reconoce igual que en la vista previa: con el marcador, con el nombre del fichero delante o con el fichero por defecto del texto.
+
+- Se **ordena** y se **filtra** como un número (*Desde* / *Hasta*), y además con **Sin usar** o **Usadas**.
+- Es **calculada**: no se guarda en la ficha, no se edita, y al importar un CSV se ignora aunque traiga una columna con ese nombre.
+- Los ficheros creados antes de 0.8.0 la reciben al final. Se puede ocultar o mover en **Columnas…**
+
+Usos: encontrar las fichas que nunca citaste (¿sobran, o falta un apartado?), o las que citas demasiado.
+
+En Escritura, el panel de fichas tiene el filtro equivalente: ver [Escribir con fichas](/organon/guias/escribir-con-fichas/#fichas-usadas-y-sin-usar).
