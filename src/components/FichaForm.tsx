@@ -74,7 +74,7 @@ export function FichaForm({ draft, num, sources, ficheros, lockSource, cite, kno
 
       <label>
         Nota permanente
-        <input autoFocus value={d.notaPermanente} onChange={(e) => set({ notaPermanente: e.target.value })} placeholder="La idea, con tus palabras" data-testid="nota-permanente" />
+        <input autoFocus value={d.notaPermanente} spellCheck onChange={(e) => set({ notaPermanente: e.target.value })} placeholder="La idea, con tus palabras" data-testid="nota-permanente" />
       </label>
 
       {d.imagen && (
@@ -86,7 +86,7 @@ export function FichaForm({ draft, num, sources, ficheros, lockSource, cite, kno
 
       <label>
         {d.imagen ? 'Cita o descripción (opcional)' : 'Cita'}
-        <textarea className="quote" rows={d.imagen ? 3 : 7} value={d.cita} onChange={(e) => set({ cita: e.target.value })} />
+        <textarea className="quote" spellCheck rows={d.imagen ? 3 : 7} value={d.cita} onChange={(e) => set({ cita: e.target.value })} />
       </label>
 
       {d.anchor && !d.imagen && (
@@ -113,7 +113,7 @@ export function FichaForm({ draft, num, sources, ficheros, lockSource, cite, kno
         <div className="page-row">
           <span className="page-prefix">p.</span>
           <input
-            className="page-input" value={d.pageLabel} data-testid="page-label"
+            className="page-input" value={d.pageLabel} spellCheck={false} data-testid="page-label"
             onChange={(e) => set({ pageLabel: e.target.value, pageManual: e.target.value.trim() !== computed })}
           />
           <span className="muted">
@@ -158,7 +158,7 @@ export function FichaForm({ draft, num, sources, ficheros, lockSource, cite, kno
             </span>
           ))}
           <input
-            list="known-tags" value={tagText} placeholder={d.tags.length ? '' : 'Separa con comas o Intro'} data-testid="tags"
+            list="known-tags" value={tagText} spellCheck={false} placeholder={d.tags.length ? '' : 'Separa con comas o Intro'} data-testid="tags"
             onChange={(e) => (e.target.value.includes(',') ? addTags(e.target.value) : setTagText(e.target.value))}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && tagText.trim()) { e.preventDefault(); addTags(tagText) }
@@ -174,12 +174,12 @@ export function FichaForm({ draft, num, sources, ficheros, lockSource, cite, kno
 
       <label>
         <span>Obra canónica / referencias {source?.canonical ? <span className="muted">(obra canónica: la primera línea se cita en lugar de la página)</span> : <span className="muted">(opcional)</span>}</span>
-        <textarea rows={2} value={d.referencia} onChange={(e) => set({ referencia: e.target.value })} placeholder="Ordinatio II, d. 3, p. 1, q. 2, n. 48" />
+        <textarea rows={2} value={d.referencia} spellCheck={false} onChange={(e) => set({ referencia: e.target.value })} placeholder="Ordinatio II, d. 3, p. 1, q. 2, n. 48" />
       </label>
 
       <label>
         Notas
-        <textarea rows={4} value={d.notas} onChange={(e) => set({ notas: e.target.value })} />
+        <textarea rows={4} value={d.notas} spellCheck onChange={(e) => set({ notas: e.target.value })} />
       </label>
 
       {ownColumns.map((c) => <OwnField key={c.header} column={c} value={d.extra[c.header] ?? ''} onChange={(v) => setExtra(c.header, v)} />)}

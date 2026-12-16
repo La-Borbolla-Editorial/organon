@@ -10,6 +10,9 @@ use std::{
     sync::Mutex,
 };
 
+#[cfg(target_os = "macos")]
+mod menu;
+
 use serde::{Deserialize, Serialize};
 use tauri::{ipc::InvokeBody, AppHandle, Manager, State};
 use tauri_plugin_dialog::DialogExt;
@@ -568,7 +571,12 @@ fn reveal_themes_folder(app: AppHandle) -> Result<(), String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    #[cfg(target_os = "macos")]
+    menu::set_defaults();
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "macos")]
+    let builder = builder.menu(menu::build).on_menu_event(|app, event| menu::on_event(app, event.id().as_ref()));
+    builder
         .plugin(tauri_plugin_dialog::init())
         .manage(Current::default())
         .invoke_handler(tauri::generate_handler![

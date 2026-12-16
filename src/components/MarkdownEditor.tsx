@@ -36,6 +36,8 @@ export interface MarkdownEditorHandle {
   /** Sustituye todo el documento (p. ej. al cambiar la cabecera). */
   setText: (text: string) => void
   goTo: (pos: number) => void
+  /** Selecciona un tramo y lo trae al centro de la vista. */
+  select: (from: number, to: number) => void
   focus: () => void
 }
 
@@ -558,6 +560,14 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, Props>(function M
       const v = view.current
       if (!v) return
       v.dispatch({ selection: { anchor: Math.min(pos, v.state.doc.length) }, scrollIntoView: true })
+      v.focus()
+    },
+    select(from, to) {
+      const v = view.current
+      if (!v) return
+      const len = v.state.doc.length
+      const a = Math.min(from, len)
+      v.dispatch({ selection: { anchor: a, head: Math.min(to, len) }, effects: EditorView.scrollIntoView(a, { y: 'center' }) })
       v.focus()
     },
     focus: () => view.current?.focus(),

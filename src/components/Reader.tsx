@@ -3,7 +3,7 @@ import { backend } from '../backend'
 import { authorsLabel, formatCitation, yearLabel, type CiteOptions } from '../citations'
 import { canonicalRef } from '../draft'
 import { addMarcas, deleteFicha, deleteMarca, getFicha, getSettings, getSource, listFichas, listFicheros, listMarcas, listTags, newId, saveFicha, saveMarca, savePagination, setSettings, type FichaDraft, type MarcaDraft } from '../store'
-import { citedPages, sheetLabel, type PageRange } from '../pagination'
+import { citedPages, sheetLabel, sheetOfPage, type PageRange } from '../pagination'
 import { EventBus, FindState, lacksTextLayer, openPdf, PDFFindController, PDFLinkService, PDFViewer, type PDFDocumentProxy } from '../pdf/pdfjs'
 import { captureSelection, type Capture } from '../pdf/selection'
 import { clampScale, readerStateKey, readReaderState, wheelZoomFactor, type ReaderState } from '../pdf/view-state'
@@ -19,6 +19,7 @@ import { SidePanel } from './SidePanel'
 import { PaginationEditor } from './PaginationEditor'
 import { useGrowing } from '../useGrowing'
 import { useCommandKey } from '../useCommandKey'
+import { useCommand } from '../commands'
 
 const OCR_URL = 'https://www.ilovepdf.com/ocr-pdf'
 
@@ -90,6 +91,7 @@ export function Reader({ sourceId, cite, focusFichaId, linkFichaId, backLabel, o
   const annotSetting = useRef<string | undefined>(undefined)
   /** Zoom y hoja guardados la última vez que se leyó esta fuente (JSON en los ajustes del proyecto). */
   const savedView = useRef<string | undefined>(undefined)
+  const linkSheet = useRef<number | null>(null)
 
   const containerRef = useRef<HTMLDivElement>(null)
   const viewerRef = useRef<HTMLDivElement>(null)
@@ -125,7 +127,12 @@ export function Reader({ sourceId, cite, focusFichaId, linkFichaId, backLabel, o
       annotSetting.current = settings[`anotaciones:${sourceId}`]
       setFicheros(fs)
       setDefaultFichero(fs.some((f) => f.id === last) ? last : fs[0].id)
-      if (linkFichaId) setLinking(await getFicha(linkFichaId))
+      if (linkFichaId) {
+        const f = await getFicha(linkFichaId)
+        setLinking(f)
+        // Para marcar el pasaje de una ficha sin marcar, el PDF se abre en la página que cita.
+        if (f?.pageLabel) linkSheet.current = sheetOfPage(s.pagination, f.pageLabel, opened.numPages)
+      }
       if (focusFichaId) setActiveId(focusFichaId)
       setDoc(opened)
       setNoText(await lacksTextLayer(opened))
@@ -256,6 +263,11 @@ export function Reader({ sourceId, cite, focusFichaId, linkFichaId, backLabel, o
       viewer.currentScaleValue = saved && saved.scale !== 'page-width' ? String(saved.scale) : 'page-width'
       const focus = paintState.current.fichas.find((f) => f.id === focusFichaId)
       if (focus) setTimeout(() => jumpRef.current(focus, false), 150)
+      if (linkSheet.current) {
+        const sheet = linkSheet.current
+        viewer.currentPageNumber = sheet
+        requestAnimationFrame(() => { viewer.currentPageNumber = sheet })
+      }
       if (focus || linkFichaId || !saved || (saved.page === 1 && !saved.top)) return finishRestore()
       target = saved
       goToTarget()
@@ -521,10 +533,12 @@ export function Reader({ sourceId, cite, focusFichaId, linkFichaId, backLabel, o
   }
   // ⌘N: con un pasaje seleccionado, su ficha (como «+ Ficha»); sin selección, una ficha en blanco
   // de esta fuente, salvo que ya haya una abierta.
-  useCommandKey('KeyN', () => {
+  const newFichaHere = () => {
     if (pending && tool === 'texto') startFicha()
     else if (panel.kind !== 'form') blankFicha()
-  })
+  }
+  useCommandKey('KeyN', newFichaHere)
+  useCommand('reader', 'new', newFichaHere, !!source)
 
   const editFicha = useCallback((f: Ficha) => {
     setActiveId(f.id)

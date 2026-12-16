@@ -1,5 +1,5 @@
-import { expect, test } from 'vitest'
-import { anchorPage, citedPages, fromRoman, printedPage, sheetLabel, toRoman, type PageRange } from './pagination'
+import { describe, expect, it, test } from 'vitest'
+import { anchorPage, citedPages, fromRoman, printedPage, sheetLabel, sheetOfPage, toRoman, type PageRange } from './pagination'
 
 const article: PageRange[] = [{ pdfStart: 1, first: 68, style: 'arabic', perPage: 1 }]
 const book: PageRange[] = [
@@ -58,4 +58,14 @@ test('fijar la página impresa de una hoja', () => {
   expect(printedPage(d, 4)).toBe('1')
   expect(printedPage(d, 5)).toBe('2')
   expect(anchorPage(article, 1, 'abc')).toBeNull()
+})
+
+describe('sheetOfPage', () => {
+  it('encuentra la hoja de una página citada, también en hojas dobles y en romanos', () => {
+    const ranges: PageRange[] = [{ pdfStart: 1, first: 1, perPage: 1, style: 'roman' }, { pdfStart: 5, first: 68, perPage: 1, style: 'arabic' }]
+    expect(sheetOfPage(ranges, '69-70', 20)).toBe(6)
+    expect(sheetOfPage(ranges, 'iii', 20)).toBe(3)
+    expect(sheetOfPage(ranges, '500', 20)).toBeNull()
+    expect(sheetOfPage([{ pdfStart: 1, first: 10, perPage: 2, style: 'arabic' }], '13', 20)).toBe(2)
+  })
 })

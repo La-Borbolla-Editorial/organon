@@ -14,6 +14,8 @@ import { ExportMenu, type ExportKind } from './ExportMenu'
 import { SidePanel } from './SidePanel'
 import { TopNav, type Section } from './TopNav'
 import { useCommandKey } from '../useCommandKey'
+import { useCommand } from '../commands'
+import { locate } from '../search'
 
 interface Props {
   project: ProjectInfo
@@ -167,10 +169,39 @@ export function DraftsView({ project, cite, onSection, onSwitchProject, onOpenFi
       setDrafts(names)
       const last = (await getSettings()).lastDraft
       if (names.length) await open(names.includes(last) ? last : names[0])
+      setReady(true)
     })()
     // Solo al montar.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // Desde el buscador (⌘O): un texto nuevo, o abrir uno con lo encontrado seleccionado.
+  const [ready, setReady] = useState(false)
+  const pendingSelect = useRef<{ from: number; to: number; needle: string } | null>(null)
+  const selectMatch = useCallback((text: string, s: { from: number; to: number; needle: string }) => {
+    // El texto pudo cambiar desde que se buscó (lo que se escribe se guarda con retraso): se busca lo
+    // encontrado cerca de donde estaba.
+    const at = s.needle ? locate(text, s.needle, s.from) : null
+    const [from, to] = at ?? [Math.min(s.from, text.length), Math.min(s.to, text.length)]
+    requestAnimationFrame(() => editor.current?.select(from, to))
+  }, [])
+  useCommand('drafts', 'new', () => setNaming({ mode: 'new', value: '' }), ready)
+  useCommand('drafts', 'openDraft', ({ draft, from, to, needle }) => {
+    const sel = from === undefined ? null : { from, to: to ?? from, needle: needle ?? '' }
+    if (draft === current) {
+      if (sel) selectMatch(text, sel)
+      else editor.current?.focus()
+      return
+    }
+    pendingSelect.current = sel
+    void open(draft)
+  }, ready)
+  useEffect(() => {
+    const sel = pendingSelect.current
+    if (!sel || !loaded) return
+    pendingSelect.current = null
+    selectMatch(loaded.text, sel)
+  }, [loaded, selectMatch])
 
   const reloadFromDisk = async () => {
     if (!current) return

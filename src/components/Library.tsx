@@ -1,12 +1,13 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ProjectInfo } from '../backend'
 import { authorsLabel, formatBibliographyEntry, parseZoteroExport, yearLabel, type CiteOptions } from '../citations'
-import { countFichasBySource, linkOrphanFichas, listSources, upsertSources } from '../store'
+import { countFichasBySource, getSource, linkOrphanFichas, listSources, upsertSources } from '../store'
 import { SourceForm } from './SourceForm'
 import { TopNav, type Section } from './TopNav'
 import { useGrowing } from '../useGrowing'
 import type { Source } from '../types'
 import { useCommandKey } from '../useCommandKey'
+import { useCommand } from '../commands'
 
 interface Props {
   project: ProjectInfo
@@ -64,6 +65,9 @@ export function Library({ project, onSwitchProject, onSection, cite, onOpen }: P
   const editSource = useCallback((source: Source) => setForm({ source }), [])
   // ⌘N: nueva fuente (si no hay ya un formulario abierto).
   useCommandKey('KeyN', () => setForm({}), !form)
+  // Desde el buscador (⌘O): fuente nueva o editar una.
+  useCommand('library', 'new', () => setForm((f) => f ?? {}))
+  useCommand('library', 'editSource', ({ sourceId }) => void getSource(sourceId).then((source) => source && setForm({ source })))
 
   return (
     <div className="library">

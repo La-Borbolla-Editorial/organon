@@ -1,0 +1,22 @@
+# Plan para 0.10.0: el corrector propio
+
+Acordado el 15 dic 2026: en 0.9.0 se usa el corrector de macOS (menú Edición → Ortografía y
+gramática); en 0.10.0, uno de Organon. Por detallar antes de empezar.
+
+## La idea
+
+- **Diccionarios Hunspell** de español, inglés y latín (los de LibreOffice), revisados en Rust con
+  `spellbook`. El editor manda las palabras visibles y pinta él mismo los subrayados.
+- **Una palabra está bien si la acepta cualquiera de los idiomas activos**, para que un párrafo con
+  latín o inglés no se llene de rojo.
+- **Ignorar lo que no es prosa:** referencias a fichas (`{f. 12}`, `[f. 12]`), URL, código y, si se
+  quiere, las citas.
+- **Diccionario del proyecto:** «Añadir al diccionario» guarda la palabra en el proyecto (viaja con
+  la tesis a otro ordenador).
+- **Igual en macOS y Windows**, con los idiomas elegidos en Ajustes.
+
+## Por revisar
+
+- La licencia del diccionario de español (GPL/LGPL/MPL) y cómo se distribuye con la app.
+- El tamaño que añaden los diccionarios.
+- Qué pasa con el menú de Ortografía de 0.9.0: si se queda para quien prefiera el del sistema.

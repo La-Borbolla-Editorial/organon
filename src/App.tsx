@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { backend, type ProjectInfo } from './backend'
 import { DEFAULT_LOCALE, DEFAULT_STYLE, LOCALES, STYLES, type CiteOptions, type LocaleId, type StyleId } from './citations'
 import { DraftsView } from './components/DraftsView'
@@ -7,13 +7,21 @@ import { Library } from './components/Library'
 import { ProjectPicker } from './components/ProjectPicker'
 import { Reader } from './components/Reader'
 import { Settings, SettingsContext } from './components/Settings'
+import { sendCommand, type Command, type CommandSection } from './commands'
+import { Palette, type PaletteAction } from './components/Palette'
+import type { Ficha, Source } from './types'
 import { changedOnDisk, getSettings, loadProject, setConflictHandler, setSettings, unloadProject } from './store'
 
+type Section = 'library' | 'fichero' | 'drafts'
+/** `seq` vuelve a montar la vista aunque se pida lo mismo que ya está abierto (desde el buscador). */
 type View =
   | { name: 'library' }
-  | { name: 'fichero'; focusFichaId?: string }
+  | { name: 'fichero'; focusFichaId?: string; seq?: number }
   | { name: 'drafts' }
-  | { name: 'reader'; sourceId: string; from: 'library' | 'fichero'; focusFichaId?: string; linkFichaId?: string }
+  | { name: 'reader'; sourceId: string; from: Section; focusFichaId?: string; linkFichaId?: string; seq?: number }
+
+const SECTION_NAME: Record<Section, string> = { library: 'Biblioteca', fichero: 'Fichero', drafts: 'Escritura' }
+let viewSeq = 0
 
 function viewFromHash(): View {
   const m = /^#\/fuente\/([\w-]+)$/.exec(location.hash)
@@ -31,6 +39,7 @@ export function App() {
   const [stale, setStale] = useState<'changed' | 'conflict' | null>(null)
   const [epoch, setEpoch] = useState(0)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
   const openSettings = useCallback(() => setSettingsOpen(true), [])
 
   // La vista se refleja en la dirección para que sobreviva a una recarga.
@@ -101,15 +110,26 @@ export function App() {
     }
   }, [])
 
-  // Atajos (⌘ en macOS, Ctrl en Windows): ⌘, abre los Ajustes; ⌘1/2/3, Biblioteca, Fichero y Escritura.
+  // Atajos (⌘ en macOS, Ctrl en Windows): ⌘O abre el buscador; ⌘, los Ajustes; ⌘1/2/3, Biblioteca,
+  // Fichero y Escritura. Con el buscador abierto, ⌘, ⌘1/2/3 y ⌘N lo cierran y hacen lo suyo.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey) return
-      if (e.key === ',') {
+      if (e.code === 'KeyO') {
+        if (!project || settingsOpen) return
+        setPaletteOpen(true)
+        // Ya abierto: vuelve al campo y selecciona lo escrito, para buscar otra cosa.
+        document.querySelector<HTMLInputElement>('[data-testid=palette-input]')?.select()
+      } else if (e.key === ',') {
+        setPaletteOpen(false)
         setSettingsOpen(true)
+      } else if (e.code === 'KeyN') {
+        setPaletteOpen(false)
+        return // lo atiende la sección
       } else if (project && !settingsOpen) {
         const name = ({ Digit1: 'library', Digit2: 'fichero', Digit3: 'drafts' } as const)[e.code as 'Digit1']
         if (!name) return
+        setPaletteOpen(false)
         setView({ name })
       } else return
       e.preventDefault()
@@ -135,6 +155,49 @@ export function App() {
     void setSettings({ style: next.style, locale: next.locale })
   }, [])
 
+  // ---- Buscador (⌘O) ---------------------------------------------------------------------
+  const section: Section = view.name === 'reader' ? view.from : view.name
+  const here: CommandSection = view.name
+  /** Pide algo a una sección: si no está en pantalla, se va a ella y lo atiende al montarse. */
+  const ask = useCallback((target: CommandSection & Section, command: Command) => {
+    sendCommand(target, command)
+    if (view.name !== target) setView({ name: target })
+  }, [view.name, setView])
+
+  const actions: PaletteAction[] = useMemo(() => {
+    const goTo = (s: Section, shortcut: string, keywords: string): PaletteAction => ({ id: `ir-${s}`, label: `Ir a ${SECTION_NAME[s]}`, keywords, shortcut, run: () => setView({ name: s }) })
+    return [
+      {
+        id: 'nueva-ficha', label: 'Nueva ficha', keywords: 'crear añadir ficha cita', shortcut: here === 'fichero' || here === 'reader' ? '⌘N' : undefined,
+        run: () => (here === 'reader' ? sendCommand('reader', { name: 'new' }) : ask('fichero', { name: 'new' })),
+      },
+      { id: 'nueva-fuente', label: 'Nueva fuente', keywords: 'crear añadir fuente bibliografía referencia libro artículo', shortcut: here === 'library' ? '⌘N' : undefined, run: () => ask('library', { name: 'new' }) },
+      { id: 'nuevo-texto', label: 'Nuevo texto', keywords: 'crear documento borrador escrito capítulo escritura', shortcut: here === 'drafts' ? '⌘N' : undefined, run: () => ask('drafts', { name: 'new' }) },
+      { id: 'ajustes', label: 'Ajustes', keywords: 'preferencias configuración tema apariencia estilo de cita idioma papelera', shortcut: '⌘,', run: () => setSettingsOpen(true) },
+      ...([['library', '⌘1', 'fuentes biblioteca'], ['fichero', '⌘2', 'fichas fichero'], ['drafts', '⌘3', 'textos documentos escritura']] as const)
+        .filter(([s]) => s !== here)
+        .map(([s, k, w]) => goTo(s, k, w)),
+      { id: 'proyecto', label: 'Cambiar de proyecto', keywords: 'abrir cerrar otro proyecto carpeta', run: () => void closeProject() },
+    ]
+  }, [here, ask, setView, closeProject])
+
+  const openFicha = useCallback(async (f: Ficha, inPdf: boolean) => {
+    if (inPdf && f.sourceId) {
+      setView({ name: 'reader', sourceId: f.sourceId, from: section, ...(f.anchor ? { focusFichaId: f.id } : { linkFichaId: f.id }), seq: ++viewSeq })
+    } else {
+      setView({ name: 'fichero', focusFichaId: f.id, seq: ++viewSeq })
+    }
+  }, [section, setView])
+
+  const openSource = useCallback((s: Source, edit: boolean) => {
+    if (!edit && s.pdfFile) setView({ name: 'reader', sourceId: s.id, from: section, seq: ++viewSeq })
+    else ask('library', { name: 'editSource', sourceId: s.id })
+  }, [section, setView, ask])
+
+  const openDraft = useCallback((name: string, match?: { from: number; to: number; needle: string }) => {
+    ask('drafts', { name: 'openDraft', draft: name, ...match })
+  }, [ask])
+
   if (!ready) return null
   const settings = settingsOpen && <Settings project={project} cite={cite} onCiteChange={changeCite} onClose={() => setSettingsOpen(false)} />
   if (!project) {
@@ -149,15 +212,15 @@ export function App() {
   if (view.name === 'reader') {
     content = (
       <Reader
-        key={`${epoch}:${view.sourceId}:${view.linkFichaId ?? view.focusFichaId ?? ''}`} sourceId={view.sourceId} cite={cite}
+        key={`${epoch}:${view.sourceId}:${view.linkFichaId ?? view.focusFichaId ?? ''}:${view.seq ?? ''}`} sourceId={view.sourceId} cite={cite}
         focusFichaId={view.focusFichaId} linkFichaId={view.linkFichaId}
-        backLabel={view.from === 'fichero' ? 'Fichero' : 'Biblioteca'} onBack={() => setView({ name: view.from })}
+        backLabel={SECTION_NAME[view.from]} onBack={() => setView({ name: view.from })}
       />
     )
   } else if (view.name === 'fichero') {
     content = (
       <FicheroView
-        key={`${project.path}:${epoch}:${view.focusFichaId ?? ''}`} project={project} cite={cite} onSection={(name) => setView({ name })} onSwitchProject={() => void closeProject()}
+        key={`${project.path}:${epoch}:${view.focusFichaId ?? ''}:${view.seq ?? ''}`} project={project} cite={cite} onSection={(name) => setView({ name })} onSwitchProject={() => void closeProject()}
         focusFichaId={view.focusFichaId}
         onOpenPdf={(sourceId, ficha) => setView({ name: 'reader', sourceId, from: 'fichero', ...ficha })}
       />
@@ -192,6 +255,12 @@ export function App() {
       )}
       {content}
       {settings}
+      {paletteOpen && (
+        <Palette
+          actions={actions} onClose={() => setPaletteOpen(false)}
+          onOpenFicha={(f, inPdf) => void openFicha(f, inPdf)} onOpenSource={openSource} onOpenDraft={openDraft}
+        />
+      )}
     </SettingsContext.Provider>
   )
 }

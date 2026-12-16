@@ -1,5 +1,25 @@
 # Cambios
 
+## 0.9.0
+
+- **Buscador (⌘O).** Una barra en medio de la ventana, desde cualquier sección, que busca en las
+  fichas, los textos de Escritura y las fuentes, y ofrece las acciones comunes (Nueva ficha, Nueva
+  fuente, Nuevo texto, Ajustes, Ir a…). No distingue acentos ni mayúsculas, y las palabras pueden
+  ir en cualquier orden. Los resultados van en una sola lista, de la mejor coincidencia a la peor,
+  cada uno con su tipo y con dónde coincide. ↑↓ eligen, Intro abre y Esc cierra.
+  - **Fichas:** Intro la abre en el Fichero; ⌘Intro, en su pasaje del PDF. «12» o «f. 12» encuentran
+    la ficha por su número.
+  - **Textos:** se abren con lo encontrado seleccionado.
+  - **Fuentes:** Intro abre su PDF; ⌘Intro, la ficha de la fuente.
+- **Ortografía (macOS).** Menú nuevo «Edición → Ortografía y gramática», con el corrector del sistema:
+  reconoce el idioma de cada párrafo (español, inglés…), subraya al escribir y, con clic derecho,
+  sugiere y aprende palabras. Viene con «Revisar al escribir» encendido y con «Corregir
+  automáticamente» apagado, para que no cambie palabras latinas; los dos se cambian en el menú.
+  Se revisan Escritura y los campos de prosa de fichas y fuentes; no la página, los tags, la
+  referencia canónica, los nombres ni los identificadores. Los menús de la app están en castellano.
+- **Marcar el pasaje de una ficha** que aún no lo tiene abre el PDF en la página que cita, no en la
+  primera.
+
 ## 0.8.0
 
 - **Escritura: filtrar las fichas por uso.** En el panel «Fichas», un selector muestra todas, solo
