@@ -2,6 +2,22 @@ import { describe, expect, it } from 'vitest'
 import { Doc, fold, locate, plainMarkdown, toPlain, highlightRanges, numberQuery, prepareQuery, queryWords, score, snippet } from './search'
 
 describe('fold', () => {
+  it('pliega igual por tramos ASCII que carácter a carácter', () => {
+    const s = 'Escoto: «Ἀριστοτέλης» y ÆON 😀 Ünd ﬁn — ÀB\ncd'
+    const f = fold(s)
+    let text = ''
+    const map: number[] = []
+    for (let i = 0; i < s.length; ) {
+      const ch = String.fromCodePoint(s.codePointAt(i)!)
+      const piece = ch.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+      for (let k = 0; k < piece.length; k++) map.push(i)
+      text += piece
+      i += ch.length
+    }
+    map.push(s.length)
+    expect(f.text).toBe(text)
+    expect(f.map).toEqual(map)
+  })
   it('quita acentos y mayúsculas y recuerda las posiciones', () => {
     const f = fold('Ánima Haecceïtas')
     expect(f.text).toBe('anima haecceitas')

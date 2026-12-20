@@ -263,13 +263,11 @@ export function Reader({ sourceId, cite, focusFichaId, linkFichaId, backLabel, o
       viewer.currentScaleValue = saved && saved.scale !== 'page-width' ? String(saved.scale) : 'page-width'
       const focus = paintState.current.fichas.find((f) => f.id === focusFichaId)
       if (focus) setTimeout(() => jumpRef.current(focus, false), 150)
-      if (linkSheet.current) {
-        const sheet = linkSheet.current
-        viewer.currentPageNumber = sheet
-        requestAnimationFrame(() => { viewer.currentPageNumber = sheet })
-      }
-      if (focus || linkFichaId || !saved || (saved.page === 1 && !saved.top)) return finishRestore()
-      target = saved
+      // Para marcar el pasaje de una ficha sin marcar: a la hoja que cita, con los mismos reintentos
+      // que la vuelta al punto de la última vez (el primer salto puede quedarse corto).
+      const link = !focus && linkSheet.current ? { scale: 'page-width' as const, page: linkSheet.current } : null
+      if (!link && (focus || linkFichaId || !saved || (saved.page === 1 && !saved.top))) return finishRestore()
+      target = link ?? saved
       goToTarget()
       requestAnimationFrame(goToTarget)
       // Por si las hojas tardan (un PDF largo o escaneado): se deja de intentar a los 5 s.

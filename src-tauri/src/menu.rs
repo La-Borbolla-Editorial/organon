@@ -7,7 +7,7 @@
 
 use objc2::{runtime::Sel, sel, MainThreadMarker};
 use objc2_app_kit::NSApplication;
-use objc2_foundation::{NSBundle, NSString, NSUserDefaults};
+use objc2_foundation::{NSBundle, NSNotificationCenter, NSString, NSUserDefaults, NSUserDefaultsDidChangeNotification};
 use tauri::{
     menu::{CheckMenuItem, CheckMenuItemBuilder, Menu, MenuItemBuilder, PredefinedMenuItem, SubmenuBuilder},
     AppHandle, Manager, Runtime, Wry,
@@ -30,7 +30,12 @@ fn is_on(key: &str) -> bool {
 /// mira solo lo guardado para Organon, no lo general del Mac, que puede tener la corrección encendida.
 pub fn set_defaults() {
     let d = defaults();
-    let Some(id) = NSBundle::mainBundle().bundleIdentifier() else { return };
+    // Sin paquete (`tauri dev`), las preferencias van a nombre del ejecutable.
+    let id = NSBundle::mainBundle().bundleIdentifier().or_else(|| {
+        let exe = std::env::current_exe().ok()?;
+        Some(NSString::from_str(exe.file_name()?.to_str()?))
+    });
+    let Some(id) = id else { return };
     let own = d.persistentDomainForName(&id);
     for (key, value) in [(CONTINUOUS, true), (AUTOCORRECT, false)] {
         let k = NSString::from_str(key);
@@ -68,6 +73,15 @@ pub fn build(app: &AppHandle<Wry>) -> tauri::Result<Menu<Wry>> {
         .item(&autocorrect)
         .build()?;
     app.manage(SpellingChecks { continuous, grammar, autocorrect });
+    // Lo que se cambie desde el clic derecho o el panel de ortografía también se refleja en el menú:
+    // el visor lo guarda en las preferencias, y cada cambio de preferencias lo avisa.
+    let handle = app.clone();
+    let block = block2::RcBlock::new(move |_| refresh(&handle));
+    let observer = unsafe {
+        NSNotificationCenter::defaultCenter().addObserverForName_object_queue_usingBlock(Some(NSUserDefaultsDidChangeNotification), None, None, &block)
+    };
+    // Mientras viva la app.
+    std::mem::forget(observer);
 
     let name = app.package_info().name.clone();
     let app_menu = SubmenuBuilder::new(app, &name)
@@ -115,9 +129,16 @@ pub fn on_event<R: Runtime>(app: &AppHandle<R>, id: &str) {
     }
     // Una casilla marca lo que el visor dejó guardado, no lo que se pulsó (si el visor no tenía el foco,
     // la orden no llegó y nada cambió).
-    if let Some(checks) = app.try_state::<SpellingChecks>() {
-        let _ = checks.continuous.set_checked(is_on(CONTINUOUS));
-        let _ = checks.grammar.set_checked(is_on(GRAMMAR));
-        let _ = checks.autocorrect.set_checked(is_on(AUTOCORRECT));
+    refresh(app);
+}
+
+/// Pone las casillas como dicen las preferencias.
+fn refresh<R: Runtime>(app: &AppHandle<R>) {
+    let Some(checks) = app.try_state::<SpellingChecks>() else { return };
+    for (item, key) in [(&checks.continuous, CONTINUOUS), (&checks.grammar, GRAMMAR), (&checks.autocorrect, AUTOCORRECT)] {
+        let on = is_on(key);
+        if item.is_checked().ok() != Some(on) {
+            let _ = item.set_checked(on);
+        }
     }
 }

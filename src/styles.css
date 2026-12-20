@@ -446,6 +446,9 @@ button.link.bad { color: var(--bad); }
 .problems { margin: 0 0 14px; padding: 10px 12px 10px 28px; background: var(--bad-bg); border-radius: 8px; display: grid; gap: 4px; }
 .problems .link { color: var(--bad); text-align: left; white-space: normal; }
 .draft-preview { font: 16px/1.6 var(--font-text); overflow-wrap: anywhere; }
+/* Con un texto largo, la vista final solo compone lo que está a la vista: redibujarla entera tardaba
+   casi un segundo a cada pausa al escribir. No al imprimir, que lo necesita todo. */
+.draft-preview:not(.print-doc) > * { content-visibility: auto; contain-intrinsic-size: auto 3em; }
 .draft-preview h1 { font-size: 24px; margin: 0 0 14px; }
 .draft-preview h2 { font-size: 19px; margin: 22px 0 10px; }
 .draft-preview h3 { font-size: 16px; margin: 18px 0 8px; }
@@ -724,6 +727,7 @@ sup.cm-rich-mark { font-size: 0.68em; line-height: 0; padding-left: 1px; }
 .pal-empty { padding: 18px 18px 10px; color: var(--muted); }
 .pal-empty.small { font-size: 0.88em; padding-top: 10px; }
 .pal-foot { display: flex; justify-content: space-between; gap: 12px; padding: 8px 14px; border-top: 1px solid var(--line); background: var(--subtle); color: var(--muted); font-size: 0.84em; flex-wrap: wrap; }
+.pal-foot .pal-warn { color: var(--warn); }
 .pal-keys { white-space: nowrap; }
 .pal-sep { margin: 0 4px; }
 .palette kbd, .pal-row kbd {

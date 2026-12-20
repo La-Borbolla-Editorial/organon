@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useUnsaved } from '../unsaved'
 import { authorsLabel, formatCitation, yearLabel, type CiteOptions } from '../citations'
 import { canonicalRef } from '../draft'
 import { citedPages } from '../pagination'
@@ -31,6 +32,8 @@ export function FichaForm({ draft, num, sources, ficheros, lockSource, cite, kno
   const [saving, setSaving] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const set = (patch: Partial<FichaDraft>) => setD((prev) => ({ ...prev, ...patch }))
+  // Con algo cambiado, el buscador avisa antes de abrir otra cosa que cerraría la ficha.
+  useUnsaved(d !== draft || !!tagText.trim())
 
   const source = sources.find((s) => s.id === d.sourceId) ?? null
   // La página que da la paginación actual de la fuente para este punto del PDF.

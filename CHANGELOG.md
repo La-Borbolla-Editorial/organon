@@ -1,5 +1,23 @@
 # Cambios
 
+## 0.9.1
+
+- **Buscador (⌘O): aviso antes de perder una ficha.** Si hay una ficha con cambios sin guardar, el
+  primer Intro sobre algo que la cerraría avisa; el segundo, sobre el mismo resultado, la descarta y
+  abre. «Ajustes» y «Nueva ficha» (en el Fichero y el lector) no la cierran y no avisan.
+- **⌘O no se abre sobre un diálogo** (como la ficha de una fuente), que se cerraría sin guardar.
+- **Marcar el pasaje de una ficha** llega a la página citada también en PDF largos o escaneados: el
+  salto se reintenta, como al volver al punto de la última vez.
+- **Escritura.** El buscador y «Veces usada» ven lo último escrito, aunque aún no se haya guardado.
+  Abrir un texto desde el buscador ya no selecciona en otro si el pedido no se pudo abrir.
+- **Citas.** Una fuente editada se cita con sus datos nuevos en los textos, y los autores de un
+  documento ya no cuentan para distinguir nombres iguales en el siguiente.
+- **Ortografía (macOS).** Las casillas del menú siguen lo que se cambie con el clic derecho o el panel
+  de ortografía, también en `tauri dev`.
+- **Rendimiento.** El buscador abre y responde más rápido con tesis largas; componer las citas de un
+  texto ya no crea el motor cada vez; la vista final solo dibuja lo que está a la vista; las listas
+  largas no se repintan enteras al cambiar la búsqueda.
+
 ## 0.9.0
 
 - **Buscador (⌘O).** Una barra en medio de la ventana, desde cualquier sección, que busca en las

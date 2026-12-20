@@ -14,19 +14,27 @@ const MARKS = /\p{M}/gu
 export const foldText = (s: string) => s.normalize('NFKD').replace(MARKS, '').toLowerCase()
 
 export function fold(s: string): Folded {
-  let text = ''
+  const parts: string[] = []
   const map: number[] = []
   for (let i = 0; i < s.length; ) {
-    const cp = s.codePointAt(i)!
-    const ch = String.fromCodePoint(cp)
-    // Lo más común (ASCII) va directo; lo demás se pliega carácter a carácter para no perder la posición.
-    const f = cp < 128 ? ch.toLowerCase() : foldText(ch)
+    // Lo más común (ASCII) va por tramos enteros, que en minúsculas no cambian de largo; lo demás se
+    // pliega carácter a carácter para no perder la posición.
+    let j = i
+    while (j < s.length && s.charCodeAt(j) < 128) j++
+    if (j > i) {
+      parts.push(s.slice(i, j).toLowerCase())
+      for (let k = i; k < j; k++) map.push(k)
+      i = j
+      continue
+    }
+    const ch = String.fromCodePoint(s.codePointAt(i)!)
+    const f = foldText(ch)
     for (let k = 0; k < f.length; k++) map.push(i)
-    text += f
+    parts.push(f)
     i += ch.length
   }
   map.push(s.length)
-  return { text, map }
+  return { text: parts.join(''), map }
 }
 
 /** Las palabras de la búsqueda, plegadas y sin repetir. Las comillas y la puntuación de los bordes no cuentan. */

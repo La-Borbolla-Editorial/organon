@@ -7,7 +7,7 @@ import { authorsLabel, canonicalText, yearLabel, type CiteOptions } from '../cit
 import { bibliographyHeading, canonicalRef, defaultFichero, lookupRef, resolveDraft, setFrontMatter, tokenText, type DraftContext, type RenderedToken, type Token } from '../draft'
 import { getSettings, listFichas, listFicheros, listSources, setSettings } from '../store'
 import { byManualOrder } from '../fichero-io'
-import { addCounts, countIn, readAllDrafts, usageOf } from '../usage'
+import { addCounts, countIn, readAllDrafts, setLiveDraft, usageOf } from '../usage'
 import type { Ficha, Fichero, Source } from '../types'
 import { MarkdownEditor, type EditorMode, type Format, type MarkdownEditorHandle, type PeekItem, type TokenInfo } from './MarkdownEditor'
 import { ExportMenu, type ExportKind } from './ExportMenu'
@@ -124,6 +124,7 @@ export function DraftsView({ project, cite, onSection, onSwitchProject, onOpenFi
     textTimer.current = window.setTimeout(() => { textTimer.current = null; setText(disk.current.text) }, 300)
     const d = disk.current
     d.text = next
+    setLiveDraft(d.name, next)
     setSave((s) => (s === 'conflict' ? s : 'dirty'))
     if (d.timer) clearTimeout(d.timer)
     d.timer = window.setTimeout(() => { d.timer = null; if (disk.current === d) void flush() }, 700)
@@ -133,7 +134,7 @@ export function DraftsView({ project, cite, onSection, onSwitchProject, onOpenFi
   useEffect(() => {
     const onHide = () => { if (disk.current.timer) void flush() }
     window.addEventListener('blur', onHide)
-    return () => { window.removeEventListener('blur', onHide); onHide() }
+    return () => { window.removeEventListener('blur', onHide); onHide(); setLiveDraft(null) }
   }, [flush])
 
   // ---- Carga -----------------------------------------------------------------------
@@ -143,6 +144,7 @@ export function DraftsView({ project, cite, onSection, onSwitchProject, onOpenFi
     setError('')
     if (!name) {
       disk.current = { name: '', stamp: null, text: '', timer: null }
+      setLiveDraft(null)
       setCurrent(null)
       setLoaded(null)
       return
@@ -150,6 +152,7 @@ export function DraftsView({ project, cite, onSection, onSwitchProject, onOpenFi
     try {
       const { content, stamp } = await backend.readDraft(name)
       disk.current = { name, stamp, text: content, timer: null }
+      setLiveDraft(name, content)
       setCurrent(name)
       setText(content)
       setLoaded({ name, text: content, version: ++loads.current })
@@ -177,7 +180,7 @@ export function DraftsView({ project, cite, onSection, onSwitchProject, onOpenFi
 
   // Desde el buscador (⌘O): un texto nuevo, o abrir uno con lo encontrado seleccionado.
   const [ready, setReady] = useState(false)
-  const pendingSelect = useRef<{ from: number; to: number; needle: string } | null>(null)
+  const pendingSelect = useRef<{ draft: string; from: number; to: number; needle: string } | null>(null)
   const selectMatch = useCallback((text: string, s: { from: number; to: number; needle: string }) => {
     // El texto pudo cambiar desde que se buscó (lo que se escribe se guarda con retraso): se busca lo
     // encontrado cerca de donde estaba.
@@ -189,24 +192,27 @@ export function DraftsView({ project, cite, onSection, onSwitchProject, onOpenFi
   useCommand('drafts', 'openDraft', ({ draft, from, to, needle }) => {
     const sel = from === undefined ? null : { from, to: to ?? from, needle: needle ?? '' }
     if (draft === current) {
-      if (sel) selectMatch(text, sel)
+      // Lo que tiene el editor ahora (el estado `text` va un poco por detrás de lo que se escribe).
+      if (sel) selectMatch(disk.current.text, sel)
       else editor.current?.focus()
       return
     }
-    pendingSelect.current = sel
+    pendingSelect.current = sel && { draft, ...sel }
     void open(draft)
   }, ready)
   useEffect(() => {
     const sel = pendingSelect.current
     if (!sel || !loaded) return
     pendingSelect.current = null
-    selectMatch(loaded.text, sel)
+    // Si no se pudo abrir el texto pedido, la selección no es para el que se abra después.
+    if (loaded.name === sel.draft) selectMatch(loaded.text, sel)
   }, [loaded, selectMatch])
 
   const reloadFromDisk = async () => {
     if (!current) return
     const { content, stamp } = await backend.readDraft(current)
     disk.current = { name: current, stamp, text: content, timer: null }
+    setLiveDraft(current, content)
     setText(content)
     setLoaded({ name: current, text: content, version: ++loads.current }) // vuelve a montar el editor con lo del disco
     setSave('saved')

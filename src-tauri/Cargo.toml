@@ -1,6 +1,6 @@
 [package]
 name = "organon"
-version = "0.9.0"
+version = "0.9.1"
 edition = "2021"
 description = "Lector de PDF y fichero para escribir una tesis"
 license = "MIT"
@@ -22,5 +22,6 @@ tauri-plugin-dialog = "2"
 # Ortografía en macOS: el corrector del sistema (NSSpellChecker), que el visor ya usa.
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString", "NSUserDefaults", "NSDictionary", "NSBundle"] }
+block2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString", "NSUserDefaults", "NSDictionary", "NSBundle", "NSNotification", "NSOperation", "block2"] }
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSResponder"] }
