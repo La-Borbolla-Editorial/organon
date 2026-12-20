@@ -8,6 +8,7 @@ import { Doc, foldText, highlightRanges, numberQuery, plainMarkdown, prepareQuer
 import type { Ficha, Fichero, Source } from '../types'
 import { readAllDrafts } from '../usage'
 import { useEscape } from '../useEscape'
+import { hasUnsaved } from '../unsaved'
 
 export interface PaletteAction {
   id: string
@@ -15,6 +16,8 @@ export interface PaletteAction {
   /** Otras palabras con que se puede buscar («crear», «preferencias»…). */
   keywords: string
   shortcut?: string
+  /** No cierra la ficha que se esté editando (p. ej. los Ajustes); lo demás sí, y se avisa antes. */
+  keepsForms?: boolean
   run: () => void
 }
 
@@ -59,6 +62,19 @@ function Marked({ text, words, ranges }: { text: string; words: string[]; ranges
 }
 
 const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim()
+/** Cuántas veces aparecen las palabras (sin contar dos veces lo que se solapa), sin guardar dónde. */
+const countMatches = (folded: string, words: string[]) => {
+  const spans: [number, number][] = []
+  for (const w of words) for (let at = folded.indexOf(w); at >= 0; at = folded.indexOf(w, at + w.length)) spans.push([at, at + w.length])
+  spans.sort((a, b) => a[0] - b[0])
+  let n = 0
+  let end = -1
+  for (const [a, b] of spans) {
+    if (a > end) n++
+    end = Math.max(end, b)
+  }
+  return n
+}
 /** Cuántas veces aparece la frase entera (con más de una palabra). */
 const phraseCount = (folded: string, q: Query) => {
   if (q.words.length < 2 || !q.phrase) return 0
@@ -66,11 +82,23 @@ const phraseCount = (folded: string, q: Query) => {
   for (let at = folded.indexOf(q.phrase); at >= 0; at = folded.indexOf(q.phrase, at + q.phrase.length)) n++
   return n
 }
-const plainCache = new WeakMap<DraftItem, ReturnType<typeof plainMarkdown>>()
+/**
+ * Los textos ya preparados para buscar (plegados y sin Markdown), de una vez a otra que se abre el
+ * buscador: con una tesis larga, prepararlos es lo que más tarda. Se rehacen solo si el texto cambió.
+ */
+const draftCache = new Map<string, { item: DraftItem; doc: Doc<DraftItem>; plain?: ReturnType<typeof plainMarkdown> }>()
+const draftDoc = (d: { name: string; text: string }) => {
+  const hit = draftCache.get(d.name)
+  if (hit && hit.item.text === d.text) return hit
+  const item: DraftItem = { name: d.name, text: d.text, offset: splitFrontMatter(d.text).offset }
+  const entry = { item, doc: new Doc(item, [{ text: d.name, weight: 3 }, { text: d.text, weight: 1 }]) }
+  draftCache.set(d.name, entry)
+  return entry
+}
 const plainOf = (d: DraftItem) => {
-  let p = plainCache.get(d)
-  if (!p) plainCache.set(d, (p = plainMarkdown(d.text)))
-  return p
+  const entry = draftCache.get(d.name)
+  if (entry && entry.item === d) return (entry.plain ??= plainMarkdown(d.text))
+  return plainMarkdown(d.text)
 }
 
 export function Palette({ actions, onClose, onOpenFicha, onOpenSource, onOpenDraft }: Props) {
@@ -92,10 +120,9 @@ export function Palette({ actions, onClose, onOpenFicha, onOpenSource, onOpenDra
       const [fichas, ficheros, sources] = await Promise.all([listFichas(), listFicheros(), listSources()])
       // Los textos se leen del disco; mientras, ya se puede buscar en lo demás.
       if (!cancelled) setData({ fichas, ficheros, sources, drafts: [], complete: false })
-      const drafts = (await readAllDrafts().catch(() => [])).map((d) => {
-        const { offset } = splitFrontMatter(d.text)
-        return { name: d.name, text: d.text, offset }
-      })
+      const all = await readAllDrafts().catch(() => [])
+      for (const name of [...draftCache.keys()]) if (!all.some((d) => d.name === name)) draftCache.delete(name)
+      const drafts = all.map((d) => draftDoc(d).item)
       if (!cancelled) setData({ fichas, ficheros, sources, drafts, complete: true })
     })()
     return () => { cancelled = true }
@@ -111,9 +138,9 @@ export function Palette({ actions, onClose, onOpenFicha, onOpenSource, onOpenDra
     return `${[authorsLabel(s.csl), yearLabel(s.csl)].filter(Boolean).join(' ')}${where ? `, ${where}` : ''}`
   }
 
-  const docs = useMemo(() => {
-    const actionDocs = actions.map((a) => new Doc(a, [{ text: a.label, weight: 3 }, { text: a.keywords, weight: 1.5 }]))
-    if (!data) return { acciones: actionDocs, fichas: [], textos: [], fuentes: [] }
+  const actionDocs = useMemo(() => actions.map((a) => new Doc(a, [{ text: a.label, weight: 3 }, { text: a.keywords, weight: 1.5 }])), [actions])
+  const dataDocs = useMemo(() => {
+    if (!data) return { fichas: [], textos: [], fuentes: [] }
     const fichas = data.fichas.map((f) => new Doc(f, [
       { text: f.notaPermanente, weight: 3 },
       { text: f.cita, weight: 2 },
@@ -123,7 +150,7 @@ export function Palette({ actions, onClose, onOpenFicha, onOpenSource, onOpenDra
       { text: f.notas, weight: 1 },
       { text: Object.values(f.extra ?? {}).join(' · '), weight: 0.8 },
     ]))
-    const textos = data.drafts.map((d) => new Doc(d, [{ text: d.name, weight: 3 }, { text: d.text, weight: 1 }]))
+    const textos = data.drafts.map((d) => draftDoc(d).doc)
     const fuentes = data.sources.map((s) => new Doc(s, [
       { text: s.csl.title ?? '', weight: 3 },
       { text: authorsLabel(s.csl), weight: 3 },
@@ -132,10 +159,11 @@ export function Palette({ actions, onClose, onOpenFicha, onOpenSource, onOpenDra
       { text: s.csl['container-title'] ?? '', weight: 1.5 },
       { text: [s.csl.publisher, (s.csl.editor ?? []).map((p: { family?: string }) => p.family).join(' ')].filter(Boolean).join(' '), weight: 1 },
     ]))
-    return { acciones: actionDocs, fichas, textos, fuentes }
+    return { fichas, textos, fuentes }
     // sourceLabel depende solo de `data`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, actions])
+  }, [data])
+  const docs = useMemo(() => ({ acciones: actionDocs, ...dataDocs }), [actionDocs, dataDocs])
 
   // ---- Resultados ------------------------------------------------------------------------
   const q: Query = useMemo(() => prepareQuery(deferred), [deferred])
@@ -183,6 +211,11 @@ export function Palette({ actions, onClose, onOpenFicha, onOpenSource, onOpenDra
   // Al cambiar la búsqueda, se vuelve al primer resultado y se recorta la lista.
   useEffect(() => { setSelected(0); setShown(LIMIT) }, [deferred])
 
+  // Hay una ficha a medio editar: abrir otra cosa la cerraría. El primer Intro avisa; el segundo, sobre
+  // el mismo resultado, la descarta y abre.
+  const [discarding, setDiscarding] = useState<string | null>(null)
+  useEffect(() => setDiscarding(null), [deferred, selected])
+
   // Intro pulsado antes de que llegaran los resultados: se abre el primero en cuanto llegan.
   const enterPending = useRef<boolean | null>(null)
   useEffect(() => {
@@ -206,6 +239,11 @@ export function Palette({ actions, onClose, onOpenFicha, onOpenSource, onOpenDra
       return
     }
     const item = row.doc.item
+    const closesForms = row.group !== 'acciones' || !(item as PaletteAction).keepsForms
+    if (closesForms && hasUnsaved() && discarding !== row.key) {
+      setDiscarding(row.key)
+      return
+    }
     if (row.group === 'acciones') {
       onClose()
       ;(item as PaletteAction).run()
@@ -248,6 +286,21 @@ export function Palette({ actions, onClose, onOpenFicha, onOpenSource, onOpenDra
 
   // ---- Pintar --------------------------------------------------------------------------
   const words = q.words
+  // El fragmento y el recuento de un texto recorren el texto entero: una vez por búsqueda, no en cada
+  // flecha.
+  const draftRows = useMemo(() => new Map<Doc<unknown>, { body: ReturnType<typeof snippet>; count: number }>(), [results])
+  const draftRow = (doc: Doc<DraftItem>, hits: { field: number; start: number }[]) => {
+    let info = draftRows.get(doc)
+    if (!info) {
+      const hit = hits.find((h) => h.field === 1)
+      // El fragmento se toma del texto sin las marcas de Markdown, para que se lea como en la página.
+      const plain = plainOf(doc.item)
+      const body = snippet(plain.text, hit ? toPlain(plain.map, hit.start) : 0, words, 170)
+      const count = !hit ? 0 : phraseCount(doc.foldedField(1).text, q) || countMatches(doc.foldedField(1).text, words)
+      draftRows.set(doc, (info = { body, count }))
+    }
+    return info
+  }
   const renderItem = (row: Extract<Row, { kind: 'item' }>) => {
     const hits = row.hits?.hits ?? []
     if (row.group === 'acciones') {
@@ -296,12 +349,7 @@ export function Palette({ actions, onClose, onOpenFicha, onOpenSource, onOpenDra
       )
     }
     const d = row.doc.item as DraftItem
-    const doc = row.doc as Doc<DraftItem>
-    const hit = hits.find((h) => h.field === 1)
-    // El fragmento se toma del texto sin las marcas de Markdown, para que se lea como en la página.
-    const plain = plainOf(d)
-    const body = snippet(plain.text, hit ? toPlain(plain.map, hit.start) : 0, words, 170)
-    const count = !hit ? 0 : phraseCount(doc.foldedField(1).text, q) || highlightRanges(d.text, words, doc.foldedField(1)).length
+    const { body, count } = draftRow(row.doc as Doc<DraftItem>, hits)
     return (
       <>
         <span className="pal-main">
@@ -315,6 +363,9 @@ export function Palette({ actions, onClose, onOpenFicha, onOpenSource, onOpenDra
 
   const hint = (() => {
     if (!currentRow) return null
+    if (discarding && currentRow.kind === 'item' && currentRow.key === discarding) {
+      return <span className="pal-warn" data-testid="palette-discard">La ficha que estás editando tiene cambios sin guardar. <kbd>↵</kbd> otra vez para descartarlos y abrir esto</span>
+    }
     if (currentRow.kind === 'more') return <><kbd>↵</kbd> Ver más</>
     switch (currentRow.group) {
       case 'acciones': return <><kbd>↵</kbd> Hacerlo</>

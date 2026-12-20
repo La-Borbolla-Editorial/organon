@@ -116,7 +116,8 @@ export function App() {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey) return
       if (e.code === 'KeyO') {
-        if (!project || settingsOpen) return
+        // Ni sobre los Ajustes ni sobre un diálogo (la ficha de una fuente): se cerraría sin guardar.
+        if (!project || settingsOpen || document.querySelector('.modal-backdrop')) return
         setPaletteOpen(true)
         // Ya abierto: vuelve al campo y selecciona lo escrito, para buscar otra cosa.
         document.querySelector<HTMLInputElement>('[data-testid=palette-input]')?.select()
@@ -169,11 +170,13 @@ export function App() {
     return [
       {
         id: 'nueva-ficha', label: 'Nueva ficha', keywords: 'crear añadir ficha cita', shortcut: here === 'fichero' || here === 'reader' ? '⌘N' : undefined,
+        // Aquí no sustituye una ficha que se esté editando: si la hay, se queda.
+        keepsForms: here === 'fichero' || here === 'reader',
         run: () => (here === 'reader' ? sendCommand('reader', { name: 'new' }) : ask('fichero', { name: 'new' })),
       },
       { id: 'nueva-fuente', label: 'Nueva fuente', keywords: 'crear añadir fuente bibliografía referencia libro artículo', shortcut: here === 'library' ? '⌘N' : undefined, run: () => ask('library', { name: 'new' }) },
       { id: 'nuevo-texto', label: 'Nuevo texto', keywords: 'crear documento borrador escrito capítulo escritura', shortcut: here === 'drafts' ? '⌘N' : undefined, run: () => ask('drafts', { name: 'new' }) },
-      { id: 'ajustes', label: 'Ajustes', keywords: 'preferencias configuración tema apariencia estilo de cita idioma papelera', shortcut: '⌘,', run: () => setSettingsOpen(true) },
+      { id: 'ajustes', label: 'Ajustes', keywords: 'preferencias configuración tema apariencia estilo de cita idioma papelera', shortcut: '⌘,', keepsForms: true, run: () => setSettingsOpen(true) },
       ...([['library', '⌘1', 'fuentes biblioteca'], ['fichero', '⌘2', 'fichas fichero'], ['drafts', '⌘3', 'textos documentos escritura']] as const)
         .filter(([s]) => s !== here)
         .map(([s, k, w]) => goTo(s, k, w)),

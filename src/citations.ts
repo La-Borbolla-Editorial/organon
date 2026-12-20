@@ -122,10 +122,10 @@ export function formatCitation(csl: CslItem, page: string, o: CiteOptions, canon
 
 function citationNow(csl: CslItem, page: string, o: CiteOptions, canonical?: string): string {
   try {
+    // makeCitationCluster lee el ítem por su nombre sin registrarlo antes: registrarlo (updateItems)
+    // costaba otro tanto por cita y no cambia el resultado.
     const key = register(csl)
-    const e = engine(o)
-    e.updateItems([key])
-    return e.makeCitationCluster([{ id: key, ...locate(page, canonical) }])
+    return engine(o).makeCitationCluster([{ id: key, ...locate(page, canonical) }])
   } catch (err) {
     console.error('citeproc', err)
     return escapeHtml([authorsLabel(csl), csl.title, canonicalText(canonical) || page].filter(Boolean).join(', '))
@@ -178,13 +178,30 @@ export interface Sequence {
 // Lo último compuesto: al escribir texto corriente las citas no cambian y no se recalculan.
 let lastSequence: { key: string; result: Sequence } | null = null
 
+// Un motor por estilo e idioma para los documentos, aparte del de las citas sueltas: crearlo cuesta
+// medio segundo y se rehacía cada vez que cambiaba una cita. `rebuildProcessorState` lo deja como
+// nuevo en cada documento.
+const sequenceEngines = new Map<string, any>()
+function sequenceEngine(o: CiteOptions) {
+  const key = `${o.style}|${o.locale}`
+  let e = sequenceEngines.get(key)
+  if (!e) {
+    const sys = { retrieveLocale: (lang: string) => LOCALE_XML[lang] ?? localeEn, retrieveItem: (id: string) => items.get(id) }
+    e = new CSL.Engine(sys, STYLES[o.style].xml, o.locale, true)
+    sequenceEngines.set(key, e)
+  }
+  return e
+}
+
 export function formatSequence(clusters: CiteItem[][], o: CiteOptions): Sequence {
   const local = new Map<string, CslItem>()
   for (const cluster of clusters) for (const item of cluster) local.set(item.csl.id, item.csl)
+  // Cada ítem con el nombre que le da `register`: si una fuente cambió, el motor la ve como otra.
+  const keyOf = new Map([...local.values()].map((csl) => [csl.id, register(csl)]))
   const citations = clusters.flatMap((cluster, i) => cluster.length ? [{
     citationID: `c${i}`,
     citationItems: cluster.map((item) => ({
-      id: item.csl.id,
+      id: keyOf.get(item.csl.id)!,
       ...locate(item.page, item.canonical),
       ...(item.prefix ? { prefix: `${item.prefix} ` } : {}),
     })),
@@ -194,12 +211,14 @@ export function formatSequence(clusters: CiteItem[][], o: CiteOptions): Sequence
   const key = JSON.stringify([o.style, o.locale, clusters.length, citations, [...local.values()]])
   if (lastSequence?.key === key) return lastSequence.result
 
-  const sys = { retrieveLocale: (lang: string) => LOCALE_XML[lang] ?? localeEn, retrieveItem: (id: string) => local.get(id) }
-  const e = new CSL.Engine(sys, STYLES[o.style].xml, o.locale, true)
+  const e = sequenceEngine(o)
   const texts = clusters.map(() => '')
   // Todas las citas de una vez: citeproc las procesa en un solo pase, con sus posiciones
   // (ibid., forma breve…) y la desambiguación. Una a una, el coste crecía al cuadrado.
   if (citations.length) {
+    // Se vacía antes lo del documento anterior: si no, sus autores siguen contando para distinguir
+    // nombres iguales («X. Williams»).
+    e.updateItems([])
     const out = e.rebuildProcessorState(citations, 'html', []) as [string, number, string][]
     for (const [id, , text] of out) texts[Number(id.slice(1))] = text
   }

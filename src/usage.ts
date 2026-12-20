@@ -27,6 +27,15 @@ export function addCounts(...maps: ReadonlyMap<string, number>[]): Map<string, n
 // Textos ya leídos, por nombre y sello: solo se vuelve a leer lo que cambió.
 const cache = new Map<string, { stamp: string | null; text: string }>()
 
+/**
+ * El texto abierto en Escritura, tal como está en el editor: se guarda en el disco con un poco de
+ * retraso, y quien lee todos los textos (el buscador, «Veces usada») debe ver lo último escrito.
+ */
+let live: { name: string; text: string } | null = null
+export function setLiveDraft(name: string | null, text = '') {
+  live = name ? { name, text } : null
+}
+
 /** El texto de todos los borradores de Escritura del proyecto abierto. */
 export async function readAllDrafts(): Promise<{ name: string; text: string }[]> {
   // Se carga aquí y no arriba: el resto del módulo son cuentas que se prueban sin la app.
@@ -43,6 +52,7 @@ export async function readAllDrafts(): Promise<{ name: string; text: string }[]>
     out.push({ name: d.name, text: hit.text })
   }
   for (const name of [...cache.keys()]) if (!list.some((d) => d.name === name)) cache.delete(name)
+  if (live) for (const d of out) if (d.name === live.name) d.text = live.text
   return out
 }
 
