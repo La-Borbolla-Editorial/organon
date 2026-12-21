@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addAnchor } from 'acd'
-import { citeSelection, missingRefs, newCanon, positionAt, readCanon, readPdfText, refHere, withScheme, type CanonEntry } from './canon'
+import { citeSelection, missingRefs, newCanon, PLACEHOLDERS, positionAt, readCanon, readPdfText, readRef, refHere, SCHEMES, withScheme, type CanonEntry } from './canon'
 import type { Anchor, Ficha } from './types'
 
 /** Ordinatio II d. 3 q. 1 n. 29 en la hoja 37, n. 30 a media hoja 38. */
@@ -72,5 +72,24 @@ describe('cita canónica', () => {
     expect(reads).toBe(3)
     expect(await readPdfText(doc)).toBe(a)
     expect(reads).toBe(3)
+  })
+
+  it('lee referencias escritas con comas o con el número solo', () => {
+    const scheme = (id: string) => SCHEMES.find((s) => s.id === id)!
+    const ord = scheme('ordinatio')
+    expect(readRef(ord, 'II d. 3 n. 188')).toEqual({ liber: 'II', dist: '3', n: '188' })
+    expect(readRef(ord, 'II, d. 3, n. 188')).toEqual({ liber: 'II', dist: '3', n: '188' })
+    expect(readRef(ord, '30')).toEqual({ n: '30' })
+    expect(readRef(scheme('summa'), 'I-II, q. 90, a. 4, ad 2')).toEqual({ pars: 'I-II', q: '90', a: '4', locus: 'ad', num: '2' })
+    expect(readRef(scheme('stephanus'), 'II, 368a')).toEqual({ book: 'II', page: '368', sect: 'a' })
+    expect(readRef(ord, 'hola')).toBeNull()
+    expect(readRef(ord, '')).toBeNull()
+  })
+
+  it('cada esquema incluido tiene un ejemplo que se entiende', () => {
+    for (const s of SCHEMES) {
+      expect(PLACEHOLDERS[s.id], s.id).toBeTruthy()
+      expect(readRef(s, PLACEHOLDERS[s.id]), s.id).not.toBeNull()
+    }
   })
 })

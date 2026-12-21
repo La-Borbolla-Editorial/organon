@@ -2,12 +2,12 @@
 // marcarlo, y el globo de cada ancla o propuesta.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  acceptCandidates, addAnchor, anchorsOf, clearDetected, formatRef, parseRef, refAt, removeAnchor, updateAnchor,
+  acceptCandidates, addAnchor, anchorsOf, clearDetected, formatRef, refAt, removeAnchor, updateAnchor,
   detectWithReport, suggestAt,
   type Anchor as CanonAnchor, type Candidate, type DetectReport, type Position, type PreparedText,
 } from 'acd'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
-import { newCanon, PLACEHOLDERS, preparedText, readPdfText, SCHEMES, schemeOf, withScheme, type CanonEntry } from '../canon'
+import { newCanon, PLACEHOLDERS, preparedText, readPdfText, readRef, SCHEMES, schemeOf, withScheme, type CanonEntry } from '../canon'
 import { getCanon, saveCanon } from '../store'
 import { useEscape } from '../useEscape'
 
@@ -100,7 +100,10 @@ export function useCanon(sourceId: string, doc: PDFDocumentProxy | null, enabled
       // Deja pintar el «Buscando…» antes de la detección, que es síncrona.
       await new Promise((r) => setTimeout(r, 0))
       const base = entryRef.current ? withScheme(entryRef.current, scheme) : newCanon(scheme, pdfInfo())
-      const r = detectWithReport(base.map, scheme, t)
+      // Se detecta con todos los esquemas incluidos a la vista, para que el informe pueda decir «con
+      // «X» encuentro tantas» si no hay marcas del elegido. El mapa guardado sigue con el suyo.
+      const known = base.map.schemes.map((s) => s.id)
+      const r = detectWithReport({ ...base.map, schemes: [...base.map.schemes, ...SCHEMES.filter((s) => !known.includes(s.id))] }, scheme, t)
       setCandidates(r.candidates)
       setReport(r.report)
     } catch (e) {
@@ -342,7 +345,7 @@ export function CanonPopover({ pop, canon, onClose }: PopoverProps) {
     try { fn(); onClose() } catch (e) { setErr(e instanceof Error ? e.message : String(e)) }
   }
   const commit = (text: string) => {
-    const set = parseRef(scheme, text)
+    const set = readRef(scheme, text)
     if (!set) return setErr(`No entiendo «${text}» en «${scheme.name}». Escríbelo como se cita: ${PLACEHOLDERS[scheme.id] ?? '…'}.`)
     run(() => {
       if (pop.kind === 'new') canon.change((e) => ({ ...e, map: addAnchor(e.map, { scheme: e.scheme, ...pop.pos, set, origin: 'manual' }) }))

@@ -2,8 +2,8 @@
 
 ## 1. Cita canónica con acd (empezado el 21 dic 2026)
 
-[acd](https://github.com/La-Borbolla-Editorial/acd) 0.1.0, instalado desde GitHub fijado al tag
-(`github:La-Borbolla-Editorial/acd#v0.1.0`). Solo corre en las fuentes marcadas como obra canónica.
+[acd](https://github.com/La-Borbolla-Editorial/acd) 0.2.0, instalado desde GitHub fijado al tag
+(`github:La-Borbolla-Editorial/acd#v0.2.0`). Solo corre en las fuentes marcadas como obra canónica.
 
 - `src/canon.ts`: el mapa de una fuente (`{ scheme, map }`), de una selección del Lector a su cita, y
   la lectura del texto del PDF para detectar (una vez por PDF abierto).

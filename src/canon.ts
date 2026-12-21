@@ -5,7 +5,7 @@
 // Cada fuente tiene, como mucho, un mapa (en `mapas.json`) y un esquema elegido. El mapa puede
 // guardar varios esquemas; se usa el elegido.
 import {
-  builtinSchemes, cite, createMap, formatRef, fromPdfjs, getScheme, prepareText, refAt, validateMap,
+  builtinSchemes, cite, createMap, formatRef, fromPdfjs, getScheme, parseRef, prepareText, refAt, validateMap,
   type CanonMap, type Citation, type Position, type PreparedText, type Scheme,
 } from 'acd'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
@@ -22,9 +22,31 @@ export const SCHEMES: Scheme[] = builtinSchemes
 /** Cómo se escribe una referencia en cada esquema incluido, de ejemplo para el campo. */
 export const PLACEHOLDERS: Record<string, string> = {
   ordinatio: 'II d. 3 q. 1 n. 29',
+  sententiae: 'II d. 3 q. 1 a. 2 ad 3',
+  summa: 'I-II q. 90 a. 4 ad 2',
   stephanus: 'II, 368a',
   bekker: 'I 1, 1094a1',
+  'kant-krv': 'A 51/B 75',
+  'kant-aa': 'AA 4:421',
   paragraphs: '§ 43',
+}
+
+/**
+ * Lee una referencia escrita a mano, con más holgura que `parseRef`: admite comas entre las partes
+ * («II, d. 3, n. 188») y, si el último nivel del esquema tiene rótulo, el número solo («30» →
+ * «n. 30»). `null` si no se entiende.
+ */
+export function readRef(scheme: Scheme, text: string): Record<string, string> | null {
+  const t = text.trim()
+  if (!t) return null
+  const exact = parseRef(scheme, t)
+  if (exact) return exact
+  const spaced = t.replace(/\s*[,;]\s*/g, ' ')
+  const loose = parseRef(scheme, spaced)
+  if (loose) return loose
+  const last = scheme.levels[scheme.levels.length - 1]
+  if (last?.label && /^\d+$/.test(spaced)) return parseRef(scheme, `${last.label} ${spaced}`)
+  return null
 }
 
 /** Mapa vacío con un esquema. `pdf` identifica el PDF para el que se hace (huella de pdf.js y hojas). */
