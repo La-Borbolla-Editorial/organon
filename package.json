@@ -24,6 +24,7 @@
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.43.15",
     "@tauri-apps/api": "^2.12.4",
+    "acd": "github:La-Borbolla-Editorial/acd#v0.1.0",
     "citeproc": "^2.4.63",
     "codemirror": "^6.0.2",
     "docx": "^9.15.4",

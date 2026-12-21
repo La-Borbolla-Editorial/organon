@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { backend } from '../backend'
 import { authorsLabel, formatCitation, yearLabel, type CiteOptions } from '../citations'
 import { canonicalRef } from '../draft'
-import { addMarcas, deleteFicha, deleteMarca, getFicha, getSettings, getSource, listFichas, listFicheros, listMarcas, listTags, newId, saveFicha, saveMarca, savePagination, setSettings, type FichaDraft, type MarcaDraft } from '../store'
+import { getCanon, setReferencias, addMarcas, deleteFicha, deleteMarca, getFicha, getSettings, getSource, listFichas, listFicheros, listMarcas, listTags, newId, saveFicha, saveMarca, savePagination, setSettings, type FichaDraft, type MarcaDraft } from '../store'
 import { citedPages, sheetLabel, sheetOfPage, type PageRange } from '../pagination'
 import { EventBus, FindState, lacksTextLayer, openPdf, PDFFindController, PDFLinkService, PDFViewer, type PDFDocumentProxy } from '../pdf/pdfjs'
 import { captureSelection, type Capture } from '../pdf/selection'
@@ -20,6 +20,8 @@ import { PaginationEditor } from './PaginationEditor'
 import { useGrowing } from '../useGrowing'
 import { useCommandKey } from '../useCommandKey'
 import { useCommand } from '../commands'
+import { citeSelection, missingRefs, newCanon, positionAt, refHere } from '../canon'
+import { CanonPanel, CanonPopover, canonPins, useCanon, type CanonPin, type CanonPop } from './Canon'
 
 const OCR_URL = 'https://www.ilovepdf.com/ocr-pdf'
 
@@ -36,10 +38,10 @@ interface Props {
 
 // `seq` distingue cada apertura del formulario: una selección nueva trae una cita nueva, aunque
 // el formulario ya estuviera abierto con otra.
-type Panel = { kind: 'list' } | { kind: 'form'; draft: FichaDraft; num: number | null; notice?: string; seq?: number; fromMarca?: string } | { kind: 'pagination' }
+type Panel = { kind: 'list' } | { kind: 'form'; draft: FichaDraft; num: number | null; notice?: string; seq?: number; fromMarca?: string } | { kind: 'pagination' } | { kind: 'canon' }
 
-/** Qué hace un clic en el PDF: seleccionar texto, poner una nota o recortar un rectángulo. */
-type Tool = 'texto' | 'nota' | 'recorte'
+/** Qué hace un clic en el PDF: seleccionar texto, poner una nota, recortar un rectángulo o marcar un ancla canónica. */
+type Tool = 'texto' | 'nota' | 'recorte' | 'canon'
 let formSeq = 0
 
 /** Una posición en el PDF: hoja y punto de arriba a la izquierda, en unidades del PDF. */
@@ -97,6 +99,13 @@ export function Reader({ sourceId, cite, focusFichaId, linkFichaId, backLabel, o
   const viewerRef = useRef<HTMLDivElement>(null)
   const pdfViewer = useRef<InstanceType<typeof PDFViewer> | null>(null)
 
+  // Cita canónica (acd): solo en las fuentes marcadas como obra canónica.
+  const canon = useCanon(sourceId, doc, !!source?.canonical)
+  const [canonPop, setCanonPop] = useState<CanonPop | null>(null)
+  // Referencia que rige bajo el ratón.
+  const [here, setHere] = useState<string | null>(null)
+  const hoverFrame = useRef(0)
+
   const reloadFichas = useCallback(async () => {
     setFichas(await listFichas({ sourceId }))
     setKnownTags(await listTags())
@@ -141,8 +150,12 @@ export function Reader({ sourceId, cite, focusFichaId, linkFichaId, backLabel, o
         const n = await countAnnotations(opened)
         if (!cancelled && n) setAnnotOffer(n)
       }
-      // Una fuente recién adjuntada se abre pidiendo verificar la paginación.
-      if (!s.paginationVerified && !all.some((f) => f.anchor)) {
+      // Una obra canónica sin mapa se abre en el panel de la cita canónica: sus fichas se citan
+      // por la referencia, no por la página. Las demás, recién adjuntadas, piden verificar la paginación.
+      if (s.canonical) {
+        const { entry } = await getCanon(s.id)
+        if (!cancelled && !entry?.map.anchors.length) setPanel({ kind: 'canon' })
+      } else if (!s.paginationVerified && !all.some((f) => f.anchor)) {
         setDraftRanges(s.pagination)
         setPanel({ kind: 'pagination' })
       }
@@ -155,7 +168,7 @@ export function Reader({ sourceId, cite, focusFichaId, linkFichaId, backLabel, o
 
   // ---- Resaltados ------------------------------------------------------------
   // Lo que hay que pintar se guarda en una ref para que los eventos de PDF.js vean siempre lo último.
-  const paintState = useRef<{ fichas: Ficha[]; marcas: Marca[]; activeId: string | null; draft: Anchor | null }>({ fichas: [], marcas: [], activeId: null, draft: null })
+  const paintState = useRef<{ fichas: Ficha[]; marcas: Marca[]; activeId: string | null; draft: Anchor | null; canon: CanonPin[] | null }>({ fichas: [], marcas: [], activeId: null, draft: null, canon: null })
   const draftAnchor = panel.kind === 'form' && !panel.draft.id ? panel.draft.anchor : null
 
   const paintPage = useCallback((pageDiv: HTMLElement) => {
@@ -205,16 +218,40 @@ export function Reader({ sourceId, cite, focusFichaId, linkFichaId, backLabel, o
     }
     if (st.draft) add(st.draft, 'draft')
     if (layer.childElementCount) pageDiv.appendChild(layer)
+    // Anclas y propuestas canónicas: una etiqueta en el margen y una guía a lo ancho.
+    pageDiv.querySelector(':scope > .og-canon-layer')?.remove()
+    const pins = st.canon?.filter((p) => p.page === n)
+    if (pins?.length) {
+      const cl = document.createElement('div')
+      cl.className = 'og-canon-layer'
+      for (const p of pins) {
+        const guide = document.createElement('div')
+        guide.className = `og-canon-guide ${p.cls}`
+        guide.style.top = `${p.y * 100}%`
+        const pin = document.createElement('div')
+        pin.className = `og-canon-pin ${p.cls}`
+        pin.style.top = `${p.y * 100}%`
+        if (p.column) pin.style.left = '50%'
+        pin.dataset.canonPin = p.key
+        pin.textContent = p.label
+        pin.title = p.label
+        cl.append(guide, pin)
+      }
+      pageDiv.appendChild(cl)
+    }
   }, [])
+
+  // Las anclas canónicas se ven mientras el panel de la cita canónica está abierto.
+  const pins = useMemo(() => (panel.kind === 'canon' ? canonPins(canon) : null), [panel.kind, canon.entry, canon.candidates, canon.schemeId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Lo activo: la marca con el globo abierto, o la ficha elegida.
   const activeMark = popover?.id ?? activeId
   useEffect(() => {
     // Mientras se hace una ficha a partir de una marca, la marca no se pinta: ya lo hace el borrador.
     const hidden = panel.kind === 'form' ? panel.fromMarca : undefined
-    paintState.current = { fichas, marcas: hidden ? marcas.filter((m) => m.id !== hidden) : marcas, activeId: activeMark, draft: draftAnchor }
+    paintState.current = { fichas, marcas: hidden ? marcas.filter((m) => m.id !== hidden) : marcas, activeId: activeMark, draft: draftAnchor, canon: pins }
     viewerRef.current?.querySelectorAll<HTMLElement>('.page').forEach(paintPage)
-  }, [fichas, marcas, activeMark, draftAnchor, panel, paintPage])
+  }, [fichas, marcas, activeMark, draftAnchor, panel, paintPage, pins])
 
   // ---- Visor -----------------------------------------------------------------
   useEffect(() => {
@@ -376,6 +413,22 @@ export function Reader({ sourceId, cite, focusFichaId, linkFichaId, backLabel, o
     return () => window.removeEventListener('keydown', onKey)
   }, [tool])
 
+  // M: marcar anclas, con el panel de la cita canónica abierto.
+  useEffect(() => {
+    if (panel.kind !== 'canon') return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'm' && e.key !== 'M') return
+      if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable]')) return
+      setTool((cur) => (cur === 'canon' ? 'texto' : 'canon'))
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [panel.kind])
+  // Al cerrar el panel se deja de marcar.
+  useEffect(() => {
+    if (panel.kind !== 'canon') { setTool((cur) => (cur === 'canon' ? 'texto' : cur)); setCanonPop(null) }
+  }, [panel.kind])
+
   const goBackRef = useRef(() => {})
   // ⌘+ / ⌘− / ⌘0 (Ctrl en Windows): ampliar, reducir y ajustar al ancho. ⌘F busca y ⌘[ vuelve.
   useEffect(() => {
@@ -486,6 +539,9 @@ export function Reader({ sourceId, cite, focusFichaId, linkFichaId, backLabel, o
     setTimeout(() => setPending(viewerRef.current ? captureSelection(viewerRef.current) : null), 0)
   }
 
+  /** Referencia canónica de un pasaje, si la fuente es una obra canónica con mapa; si no, ''. */
+  const canonRefOf = (a: Anchor) => (source?.canonical && canon.entry ? citeSelection(canon.entry, canon.text, a)?.text ?? '' : '')
+
   const startFicha = () => {
     if (!pending || !source) return
     const { anchor } = pending
@@ -498,7 +554,7 @@ export function Reader({ sourceId, cite, focusFichaId, linkFichaId, backLabel, o
       const { num, createdAt: _c, updatedAt: _u, ...draft } = linking
       const computed = citedPages(source.pagination, anchor.start, anchor.end)
       setActiveId(linking.id)
-      setPanel({ kind: 'form', seq: ++formSeq, num, notice, draft: { ...draft, anchor, pageLabel: draft.pageLabel || computed, pageManual: (draft.pageLabel || computed) !== computed } })
+      setPanel({ kind: 'form', seq: ++formSeq, num, notice, draft: { ...draft, anchor, pageLabel: draft.pageLabel || computed, pageManual: (draft.pageLabel || computed) !== computed, referencia: draft.referencia || canonRefOf(anchor) } })
       setLinking(null)
       return
     }
@@ -510,7 +566,7 @@ export function Reader({ sourceId, cite, focusFichaId, linkFichaId, backLabel, o
       draft: {
         ficheroId: defaultFichero, notaPermanente: '', cita: anchor.exact, sourceId: source.id,
         pageLabel: citedPages(source.pagination, anchor.start, anchor.end), pageManual: false,
-        anchor, tags: [], referencia: '', notas: '', extra: {},
+        anchor, tags: [], referencia: canonRefOf(anchor), notas: '', extra: {},
       },
     })
     setActiveId(null)
@@ -601,7 +657,7 @@ export function Reader({ sourceId, cite, focusFichaId, linkFichaId, backLabel, o
       draft: {
         ficheroId: defaultFichero, notaPermanente: '', sourceId: source.id,
         pageLabel: citedPages(source.pagination, fields.anchor.start, fields.anchor.end), pageManual: false,
-        tags: [], referencia: '', notas: '', extra: {}, ...fields,
+        tags: [], referencia: canonRefOf(fields.anchor), notas: '', extra: {}, ...fields,
       },
     })
   }
@@ -738,9 +794,15 @@ export function Reader({ sourceId, cite, focusFichaId, linkFichaId, backLabel, o
 
   // Clic en el PDF: pone una nota (modo Nota), abre el globo de una marca o la ficha de un resaltado.
   const onClick = async (e: React.MouseEvent) => {
+    const pin = (e.target as HTMLElement).closest?.<HTMLElement>('[data-canon-pin]')?.dataset.canonPin
+    if (pin) return openPin(pin, { x: e.clientX, y: e.clientY })
     if (!window.getSelection()?.isCollapsed) return
     const p = pointOn(e)
     if (!p || !source) return
+    if (tool === 'canon') {
+      setCanonPop({ kind: 'new', at: { x: e.clientX, y: e.clientY }, pos: positionAt(canon.entry ?? newCanon(canon.schemeId), canon.text, p.page, p.x, p.y) })
+      return
+    }
     if (tool === 'nota') {
       try {
         await saveMarca({ sourceId: source.id, kind: 'nota', page: p.page, at: [p.x, p.y], texto: '' })
@@ -758,6 +820,60 @@ export function Reader({ sourceId, cite, focusFichaId, linkFichaId, backLabel, o
     if (hit && panel.kind !== 'form') editFicha(hit)
   }
 
+  // ---- Cita canónica ----
+
+  const openCanon = () => {
+    if (panel.kind === 'canon') return setPanel({ kind: 'list' })
+    setPanel({ kind: 'canon' })
+  }
+
+  const openPin = (key: string, at: { x: number; y: number }) => {
+    const [kind, id] = [key.slice(0, 1), key.slice(2)]
+    setCanonPop(kind === 'a' ? { kind: 'anchor', at, id } : { kind: 'cand', at, index: Number(id) })
+  }
+
+  /** Lleva a una propuesta de la detección y abre su globo. */
+  const showCandidate = (index: number) => {
+    const c = canon.candidates[index]
+    const container = containerRef.current
+    if (!c || !container) return
+    remember()
+    goToPage(c.page)
+    requestAnimationFrame(() => {
+      const pageDiv = viewerRef.current?.querySelector<HTMLElement>(`.page[data-page-number="${c.page}"]`)
+      if (!pageDiv) return
+      container.scrollTop = pageDiv.offsetTop + c.y * pageDiv.clientHeight - container.clientHeight * 0.3
+      requestAnimationFrame(() => {
+        const b = pageDiv.getBoundingClientRect()
+        setCanonPop({ kind: 'cand', index, at: { x: b.left + (c.column ? b.width / 2 : 0) + 60, y: b.top + c.y * pageDiv.clientHeight } })
+      })
+    })
+  }
+
+  // Al pasar el ratón: la referencia que rige ahí (una vez por fotograma).
+  const onMouseMove = (e: React.MouseEvent) => {
+    if (!canon.entry || hoverFrame.current) return
+    const { clientX, clientY, target } = e
+    hoverFrame.current = requestAnimationFrame(() => {
+      hoverFrame.current = 0
+      const p = pointOn({ target, clientX, clientY })
+      if (!p || !canon.entry) return setHere(null)
+      const t = refHere(canon.entry, positionAt(canon.entry, canon.text, p.page, p.x, p.y))
+      setHere((cur) => (cur === t ? cur : t))
+    })
+  }
+
+  const fillable = useMemo(
+    () => (panel.kind === 'canon' && canon.entry ? missingRefs(canon.entry, canon.text, fichas) : []),
+    [panel.kind, canon.entry, canon.text, fichas],
+  )
+  const fillRefs = async () => {
+    try {
+      await setReferencias(fillable)
+      await reloadFichas()
+    } catch (e) { canon.setError(e instanceof Error ? e.message : String(e)) }
+  }
+
   const openPagination = () => {
     if (!source) return
     setDraftRanges(source.pagination)
@@ -767,6 +883,9 @@ export function Reader({ sourceId, cite, focusFichaId, linkFichaId, backLabel, o
   const ranges = (panel.kind === 'pagination' && draftRanges) || source?.pagination || []
   const pageLabel = sheetLabel(ranges, page)
   const title = useMemo(() => (source ? [authorsLabel(source.csl), yearLabel(source.csl)].filter(Boolean).join(' ') : ''), [source])
+  // Lo que rige bajo el ratón o, si no está sobre el PDF, al principio de la hoja que se lee.
+  const hereText = source?.canonical && canon.entry ? (here || refHere(canon.entry, { page, y: 0.02 })) : ''
+  const pendingCanon = pending && source?.canonical && canon.entry ? citeSelection(canon.entry, canon.text, pending.anchor) : null
 
   if (error) {
     return (
@@ -804,6 +923,14 @@ export function Reader({ sourceId, cite, focusFichaId, linkFichaId, backLabel, o
           {pageLabel ? `Se cita: p. ${pageLabel}` : 'Hoja sin número'}
           <span>{source?.paginationVerified ? '✓' : '⚠ sin verificar'}</span>
         </button>
+        {source?.canonical && (
+          <button
+            className={`canon-chip ${panel.kind === 'canon' ? 'on' : ''}`} onClick={openCanon} data-testid="canon-chip" aria-pressed={panel.kind === 'canon'}
+            title={canon.entry ? 'Referencia canónica que rige aquí. Pulsa para detectar o marcar anclas.' : 'Esta obra aún no tiene mapa canónico. Pulsa para detectarlo o marcarlo.'}
+          >
+            {hereText ? `Se cita: ${hereText}` : canon.entry ? 'Cita canónica: —' : 'Cita canónica: sin mapa'}
+          </button>
+        )}
         <div className="zoom">
           <button onClick={() => pdfViewer.current?.decreaseScale()} aria-label="Reducir" title="Reducir (⌘−)">−</button>
           <span className="zoom-level" data-testid="zoom-level">{zoom ? `${Math.round(zoom * 100)} %` : ''}</span>
@@ -859,11 +986,11 @@ export function Reader({ sourceId, cite, focusFichaId, linkFichaId, backLabel, o
           {/* Flota sobre el PDF: no lo mueve al aparecer ni al irse. */}
           {tool !== 'texto' && (
             <div className="tool-hint" data-testid="tool-banner">
-              <span>{tool === 'nota' ? 'Pulsa en la hoja donde quieras poner la nota.' : 'Arrastra un rectángulo sobre la hoja: tabla, esquema o trozo de un escaneo.'}</span>
+              <span>{tool === 'nota' ? 'Pulsa en la hoja donde quieras poner la nota.' : tool === 'canon' ? 'Pulsa a la altura donde empieza un lugar («n. 30», «328a»…).' : 'Arrastra un rectángulo sobre la hoja: tabla, esquema o trozo de un escaneo.'}</span>
               <button className="link" onClick={() => setTool('texto')}>Cancelar (Esc)</button>
             </div>
           )}
-          <div className={`pdf-container tool-${tool}`} ref={containerRef} onMouseUp={onMouseUp} onMouseDown={onMouseDown} onClick={(e) => void onClick(e)}>
+          <div className={`pdf-container tool-${tool}`} ref={containerRef} onMouseUp={onMouseUp} onMouseDown={onMouseDown} onMouseMove={onMouseMove} onMouseLeave={() => setHere(null)} onClick={(e) => void onClick(e)}>
             <div className="pdfViewer" ref={viewerRef} />
           </div>
           {drag && <DragBox drag={drag} viewer={viewerRef.current} />}
@@ -874,10 +1001,11 @@ export function Reader({ sourceId, cite, focusFichaId, linkFichaId, backLabel, o
                 className="primary" data-testid="new-ficha"
                 onMouseDown={(e) => e.preventDefault()} onClick={startFicha}
               >
-                {linking ? `Vincular a la ficha ${linking.num}` : '+ Ficha'} · p. {source ? citedPages(source.pagination, pending.anchor.start, pending.anchor.end) || '¿?' : ''}
+                {linking ? `Vincular a la ficha ${linking.num}` : '+ Ficha'} · {pendingCanon ? pendingCanon.text : `p. ${source ? citedPages(source.pagination, pending.anchor.start, pending.anchor.end) || '¿?' : ''}`}
               </button>
             </div>
           )}
+          {canonPop && <CanonPopover key={JSON.stringify(canonPop)} pop={canonPop} canon={canon} onClose={() => setCanonPop(null)} />}
           {popover && (() => {
             const m = marcas.find((x) => x.id === popover.id)
             return m ? (
@@ -899,7 +1027,7 @@ export function Reader({ sourceId, cite, focusFichaId, linkFichaId, backLabel, o
           })()}
         </div>
 
-        <SidePanel reserve={340} revealKey={panel.kind === 'list' ? null : panel.kind === 'form' ? (panel.draft.id ?? panel.draft.anchor?.exact ?? 'nueva') : 'paginacion'}>
+        <SidePanel reserve={340} revealKey={panel.kind === 'list' ? null : panel.kind === 'form' ? (panel.draft.id ?? panel.draft.anchor?.exact ?? 'nueva') : panel.kind === 'canon' ? 'canon' : 'paginacion'}>
           {source && panel.kind === 'form' && panel.notice && <div className="banner warn form-notice" data-testid="cross-page-notice">{panel.notice}</div>}
           {source && panel.kind === 'form' && (
             <FichaForm
@@ -937,6 +1065,14 @@ export function Reader({ sourceId, cite, focusFichaId, linkFichaId, backLabel, o
                 setDraftRanges(null)
                 setPanel({ kind: 'list' })
               }}
+            />
+          )}
+
+          {source?.canonical && panel.kind === 'canon' && (
+            <CanonPanel
+              canon={canon} marking={tool === 'canon'} onMarking={() => chooseTool('canon')}
+              onCandidate={showCandidate} fillable={fillable.length} onFill={() => void fillRefs()}
+              onClose={() => setPanel({ kind: 'list' })}
             />
           )}
 

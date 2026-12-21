@@ -46,6 +46,29 @@ export function SourceForm({ source, sources, fichaCount, cite, onDone, onCancel
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [canonical, setCanonical] = useState(source?.canonical ?? false)
   const pdfInput = useRef<HTMLInputElement>(null)
+  // Un PDF arrastrado sobre la ficha de la fuente: se adjunta como con «Adjuntar PDF…».
+  const [dragging, setDragging] = useState(false)
+  const hasFiles = (e: React.DragEvent) => e.dataTransfer.types.includes('Files')
+  const onDragOver = (e: React.DragEvent) => {
+    if (!hasFiles(e)) return
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'copy'
+    setDragging(true)
+  }
+  const onDragLeave = (e: React.DragEvent) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false)
+  }
+  const onDrop = (e: React.DragEvent) => {
+    if (!hasFiles(e)) return
+    e.preventDefault()
+    setDragging(false)
+    const files = [...e.dataTransfer.files]
+    const file = files.find((f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name))
+    if (!file) return setError(files.length ? `«${files[0].name}» no es un PDF.` : 'No se pudo leer el archivo arrastrado.')
+    setError('')
+    setRemovePdf(false)
+    setPdf(file)
+  }
   const set = (patch: Partial<SourceFields>) => setF((prev) => ({ ...prev, ...patch }))
 
   const shown = fieldsFor(f.type)
@@ -94,7 +117,7 @@ export function SourceForm({ source, sources, fichaCount, cite, onDone, onCancel
 
   return (
     <div className="modal-backdrop">
-      <form className="modal source-form" role="dialog" aria-label="Fuente" onSubmit={(e) => { e.preventDefault(); void submit() }}>
+      <form className="modal source-form" role="dialog" aria-label="Fuente" onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop} onSubmit={(e) => { e.preventDefault(); void submit() }}>
         <h2>{source ? 'Editar fuente' : 'Añadir fuente'}</h2>
 
         <section className="lookup-box">
@@ -110,8 +133,8 @@ export function SourceForm({ source, sources, fichaCount, cite, onDone, onCancel
           {found && <p className="found">{found}</p>}
         </section>
 
-        <section className="pdf-box">
-          <h3>PDF</h3>
+        <section className={`pdf-box ${dragging ? 'drop' : ''}`} data-testid="pdf-box">
+          <h3>PDF <span className="muted small">(o arrástralo aquí)</span></h3>
           <div className="page-row">
             <span data-testid="source-pdf-state">
               {pdf ? <>Se adjuntará <strong>{pdf.name}</strong> al guardar.</>
