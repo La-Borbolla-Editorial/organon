@@ -112,6 +112,8 @@ export function missingRefs(entry: CanonEntry, text: PreparedText | null, fichas
 // ---- Texto del PDF para detectar --------------------------------------------------------
 
 const prepared = new WeakMap<PDFDocumentProxy, PreparedText>()
+// Lecturas en curso: si se pide otra vez mientras se lee, se espera a la misma.
+const reading = new WeakMap<PDFDocumentProxy, Promise<PreparedText>>()
 
 /** Texto ya leído de este PDF, si se leyó. */
 export const preparedText = (doc: PDFDocumentProxy): PreparedText | null => prepared.get(doc) ?? null
@@ -120,9 +122,17 @@ export const preparedText = (doc: PDFDocumentProxy): PreparedText | null => prep
  * Lee el texto de todas las hojas y analiza su disposición, una sola vez por PDF abierto.
  * `onProgress` recibe la hoja que va leyendo.
  */
-export async function readPdfText(doc: PDFDocumentProxy, onProgress?: (page: number, pages: number) => void): Promise<PreparedText> {
+export function readPdfText(doc: PDFDocumentProxy, onProgress?: (page: number, pages: number) => void): Promise<PreparedText> {
   const done = prepared.get(doc)
-  if (done) return done
+  if (done) return Promise.resolve(done)
+  const pending = reading.get(doc)
+  if (pending) return pending
+  const run = readAll(doc, onProgress).finally(() => reading.delete(doc))
+  reading.set(doc, run)
+  return run
+}
+
+async function readAll(doc: PDFDocumentProxy, onProgress?: (page: number, pages: number) => void): Promise<PreparedText> {
   const boxes = []
   const items = []
   for (let n = 1; n <= doc.numPages; n++) {

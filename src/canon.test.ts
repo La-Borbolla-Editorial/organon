@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addAnchor } from 'acd'
-import { citeSelection, missingRefs, newCanon, positionAt, readCanon, refHere, withScheme, type CanonEntry } from './canon'
+import { citeSelection, missingRefs, newCanon, positionAt, readCanon, readPdfText, refHere, withScheme, type CanonEntry } from './canon'
 import type { Anchor, Ficha } from './types'
 
 /** Ordinatio II d. 3 q. 1 n. 29 en la hoja 37, n. 30 a media hoja 38. */
@@ -61,5 +61,16 @@ describe('cita canónica', () => {
     expect(e.scheme).toBe('paragraphs')
     expect(e.map.schemes.map((s) => s.id)).toEqual(['ordinatio', 'paragraphs'])
     expect(e.map.anchors).toHaveLength(2)
+  })
+
+  it('dos lecturas del mismo PDF a la vez leen sus hojas una sola vez', async () => {
+    let reads = 0
+    const page = { view: [0, 0, 600, 800], getTextContent: async () => ({ items: [] }), getViewport: () => ({ width: 600, height: 800, transform: [1, 0, 0, -1, 0, 800] }) }
+    const doc = { numPages: 3, getPage: async () => { reads++; return page } } as never
+    const [a, b] = await Promise.all([readPdfText(doc), readPdfText(doc)])
+    expect(a).toBe(b)
+    expect(reads).toBe(3)
+    expect(await readPdfText(doc)).toBe(a)
+    expect(reads).toBe(3)
   })
 })

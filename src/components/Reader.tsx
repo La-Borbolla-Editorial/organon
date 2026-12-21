@@ -152,9 +152,10 @@ export function Reader({ sourceId, cite, focusFichaId, linkFichaId, backLabel, o
       }
       // Una obra canónica sin mapa se abre en el panel de la cita canónica: sus fichas se citan
       // por la referencia, no por la página. Las demás, recién adjuntadas, piden verificar la paginación.
+      // Si se abrió para ver o marcar una ficha, se queda en la lista de fichas.
       if (s.canonical) {
         const { entry } = await getCanon(s.id)
-        if (!cancelled && !entry?.map.anchors.length) setPanel({ kind: 'canon' })
+        if (!cancelled && !focusFichaId && !linkFichaId && !entry?.map.anchors.length) setPanel({ kind: 'canon' })
       } else if (!s.paginationVerified && !all.some((f) => f.anchor)) {
         setDraftRanges(s.pagination)
         setPanel({ kind: 'pagination' })
@@ -884,7 +885,7 @@ export function Reader({ sourceId, cite, focusFichaId, linkFichaId, backLabel, o
   const pageLabel = sheetLabel(ranges, page)
   const title = useMemo(() => (source ? [authorsLabel(source.csl), yearLabel(source.csl)].filter(Boolean).join(' ') : ''), [source])
   // Lo que rige bajo el ratón o, si no está sobre el PDF, al principio de la hoja que se lee.
-  const hereText = source?.canonical && canon.entry ? (here || refHere(canon.entry, { page, y: 0.02 })) : ''
+  const hereText = source?.canonical && canon.entry ? (here ?? refHere(canon.entry, { page, y: 0.02 })) : ''
   const pendingCanon = pending && source?.canonical && canon.entry ? citeSelection(canon.entry, canon.text, pending.anchor) : null
 
   if (error) {

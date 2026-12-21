@@ -192,8 +192,11 @@ export function CanonPanel({ canon, marking, onMarking, onCandidate, fillable, o
   // Para revisar una a una: las sospechosas y las seguras con poca confianza.
   const review = candidates.map((c, i) => ({ c, i })).filter(({ c }) => c.status === 'suspicious' || c.confidence < SAFE)
   const other = report?.otherSchemes?.[0]
-  const confirmClear = () => {
-    if (window.confirm('¿Quitar todas las anclas detectadas? Lo marcado a mano se queda.')) canon.change((e) => ({ ...e, map: clearDetected(e.map, e.scheme) }))
+  // Quitar lo detectado pide confirmación en el propio panel (window.confirm no siempre se ve en la app).
+  const [confirming, setConfirming] = useState(false)
+  const clearAll = () => {
+    setConfirming(false)
+    canon.change((e) => ({ ...e, map: clearDetected(e.map, e.scheme) }))
   }
 
   return (
@@ -275,12 +278,20 @@ export function CanonPanel({ canon, marking, onMarking, onCandidate, fillable, o
       </details>
 
       {anchors.some((a) => a.origin === 'detected') && (
-        <button className="link subtle canon-clear" onClick={confirmClear}>Quitar lo detectado</button>
+        confirming ? (
+          <div className="banner warn" data-testid="canon-clear-confirm">
+            <span>¿Quitar todas las anclas detectadas? Lo marcado a mano se queda.</span>
+            <button onClick={clearAll} data-testid="canon-clear-yes">Quitarlas</button>
+            <button className="link" onClick={() => setConfirming(false)}>Cancelar</button>
+          </div>
+        ) : (
+          <button className="link subtle canon-clear" onClick={() => setConfirming(true)} data-testid="canon-clear">Quitar lo detectado</button>
+        )
       )}
 
-      {/* Lo marcado se guarda al momento: «Listo» solo cierra el panel. */}
+      {/* Lo marcado se guarda al momento: «Confirmar citación canónica» solo cierra el panel. */}
       <div className="form-actions column">
-        <button className="primary" onClick={onClose} data-testid="canon-done">Listo</button>
+        <button className="primary" onClick={onClose} data-testid="canon-done">Confirmar citación canónica</button>
       </div>
     </div>
   )
