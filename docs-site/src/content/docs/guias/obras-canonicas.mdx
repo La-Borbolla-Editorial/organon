@@ -1,13 +1,15 @@
 ---
 title: Obras canónicas
-description: Citar obras clásicas por su referencia canónica (libro, distinción, cuestión, número) en lugar de la página de la edición.
+description: Citar obras clásicas por su referencia canónica. Preparar el PDF, detectar y marcar el mapa canónico, y fichas que se citan solas por libro, distinción y número.
 sidebar:
   order: 12
 ---
 
 import { Steps, Aside } from '@astrojs/starlight/components'
 
-Algunas obras no se citan por la página de la edición que usas, sino por su estructura interna: la *Ordinatio* de Escoto por libro, distinción, parte, cuestión y número; Aristóteles por las páginas de Bekker; la *Summa* por parte, cuestión y artículo; Kant por la paginación de la Akademie-Ausgabe. Organon llama a estas fuentes **obras canónicas**.
+Algunas obras no se citan por la página de la edición que usas, sino por su estructura interna: la *Ordinatio* de Escoto por libro, distinción, parte, cuestión y número; la *Summa* de Tomás por parte, cuestión y artículo; Aristóteles por las páginas de Bekker; Platón por las de Stephanus; Kant por las de la Academia. Organon llama a estas fuentes **obras canónicas**.
+
+Desde la versión 0.10.0, Organon sabe **qué referencia rige en cada punto del PDF**, igual que la paginación sabe qué página impresa es cada hoja. Detecta las marcas impresas, tú las confirmas y, desde ahí, cada ficha recibe su referencia sola.
 
 ## Cómo se cita una obra canónica
 
@@ -15,11 +17,48 @@ La cita tiene la misma estructura que manda el estilo para cualquier fuente, per
 
 | Fuente normal | Obra canónica |
 | --- | --- |
-| Pini, «Scotus on Individuation», 69. | Escoto, *Ordinatio*, vol. 7, Ord. II, d. 3, p. 1, q. 6, n. 188. |
+| Pini, «Scotus on Individuation», 69. | Escoto, *Ordinatio*, vol. 7, II d. 3 p. 1 q. 6 n. 188. |
 
 La edición sigue apareciendo completa en la bibliografía.
 
-## Configurarla
+## Antes de empezar: un PDF reducido
+
+<Aside type="tip" title="Recomendación">
+Lo mejor para la cita canónica es darle a Organon un PDF ya **reducido**: solo con las secciones de la obra que importan para tu trabajo o tu tesis, no el volumen entero.
+</Aside>
+
+Si tu tesis trata de la individuación, no necesitas las 600 hojas del tomo: te bastan la distinción 3 y, quizá, un par de cuestiones más. Con un PDF reducido:
+
+- **Hay menos que revisar.** Cada propuesta dudosa se confirma a mano, y en un volumen entero pueden ser muchas.
+- **Hay menos falsos positivos.** Los estudios introductorios, los aparatos, las notas y los índices están llenos de números que parecen marcas y no lo son.
+- **Es más rápido.** Para detectar, Organon lee el texto de todas las hojas.
+
+Cómo hacerlo:
+
+<Steps>
+
+1. **Trabaja sobre una copia** y guarda el PDF completo aparte.
+
+2. Deja solo las hojas que te interesan. En Vista Previa (macOS): *Visualización → Miniaturas*, selecciona las que sobran y bórralas. También sirve cualquier programa que extraiga páginas.
+
+3. Corta por **secciones completas**: desde el comienzo de una cuestión o un capítulo hasta su final. Así cada sección empieza en un lugar fácil de reconocer.
+
+4. Comprueba que el texto se puede seleccionar. Si es un escaneo, [pásalo antes por un OCR](/organon/problemas-frecuentes/#el-pdf-no-deja-seleccionar-texto).
+
+5. Adjunta ese PDF a la fuente.
+
+</Steps>
+
+<Aside type="caution" title="Redúcelo antes de marcar">
+El mapa y las fichas guardan la hoja del PDF en la que están. Si quitas hojas después, todo lo marcado cae en otro sitio. Decide el recorte antes de detectar nada y de hacer la primera ficha.
+</Aside>
+
+Al recortar cambian dos cosas más:
+
+- **Las referencias dan saltos.** Hay que marcar dónde empieza cada sección: está explicado en [Un PDF con varias secciones](#un-pdf-con-varias-secciones).
+- **La página impresa también da saltos.** Si quieres que la página de cada ficha sea correcta, añade un [tramo](/organon/guias/verificar-la-paginacion/) por cada sección. Para la cita canónica no hace falta.
+
+## Preparar la fuente
 
 <Steps>
 
@@ -27,36 +66,151 @@ La edición sigue apareciendo completa en la bibliografía.
 
 2. Marca **Obra canónica**.
 
-3. Pulsa **Guardar cambios**. La fuente lleva ahora la etiqueta *Obra canónica* en la lista.
+3. Adjunta el PDF: arrástralo a la ficha o usa **Adjuntar PDF…**
+
+4. Pulsa **Guardar cambios**. La fuente lleva ahora la etiqueta *Obra canónica* en la lista.
 
 </Steps>
 
-## Escribir la referencia de cada ficha
+Al abrirla en el lector, una obra canónica sin mapa muestra directamente el panel **Cita canónica**, no el de paginación. Después lo abres con el botón **Se cita: II d. 3…** de la barra (o **Cita canónica: sin mapa**, si aún no hay nada marcado).
 
-En cada ficha de esa fuente, el campo **Obra canónica / referencias** dice *(obra canónica: la primera línea se cita en lugar de la página)*. Escribe ahí la referencia exactamente como quieres que aparezca en la nota:
+## Hacer el mapa canónico
+
+El **mapa** es una lista de **anclas**. Un ancla dice «desde este punto rige esta referencia», y solo hace falta decir lo que cambia: después de `II d. 3 q. 1 n. 29`, un ancla `n. 30` significa `II d. 3 q. 1 n. 30`.
+
+<Steps>
+
+1. En **Esquema**, elige cómo se cita la obra (ver [los esquemas](#los-esquemas)).
+
+2. **Marca el comienzo del texto.** Pulsa **⌖ Marcar** (o la tecla **M**) y haz clic en la hoja a la altura donde empieza. Escribe la referencia completa, `II d. 3 q. 1 n. 1`, y pulsa **Guardar**. La detección busca desde la primera ancla, así que se salta lo que haya antes.
+
+3. **Marca dónde termina**, si después hay notas, apéndices o índices: con **Marcar**, haz clic en ese punto y pulsa **Aquí termina el texto**.
+
+4. Pulsa **Detectar**. Organon lee el PDF y propone anclas en el margen de cada hoja: **verdes** las seguras, **naranjas** las sospechosas.
+
+5. Pulsa **Aceptar las seguras**.
+
+6. Revisa las que quedan en la lista **Por revisar**: un clic te lleva a cada una en el PDF.
+
+7. Pasa el ratón por varias hojas y compara el **Se cita** de la barra con lo impreso. Si coincide, pulsa **Confirmar citación canónica**.
+
+</Steps>
+
+Lo que aceptas o marcas se guarda al momento; el último botón solo cierra el panel. Las **propuestas**, en cambio, no se guardan: si sales del lector sin aceptarlas, vuelve a pulsar **Detectar**.
+
+La detección ocurre en tu equipo. El PDF no se envía a ningún sitio.
+
+### Qué reconoce Detectar
+
+- Números y letras en el margen: `29`, `327a`, `1094a`.
+- Marcas entre corchetes o paréntesis: `[29]`, `(29)`.
+- Números al principio de un párrafo: `29. Ad primum…`, `§ 3`.
+- Encabezados que abren una división: *Quaestio II*, *Distinctio 4*, *Libro segundo*, *Chapter Four*.
+- En la *Summa* y los comentarios a las *Sentencias*, las frases que abren cada parte del artículo, en latín, castellano o inglés: *Sed contra*, *Respondeo*, *Ad primum*.
+
+Ignora encabezados y pies de página, y comprueba que la secuencia crezca. Una propuesta es **sospechosa** cuando rompe esa secuencia, se repite o contradice algo que marcaste a mano. Suele ser un error del OCR.
+
+Si no hay marcas del esquema elegido pero sí de otro, Organon lo dice y ofrece un botón para cambiar: **Usar «Platón, Stephanus»**, por ejemplo.
+
+### Revisar una propuesta
+
+Un clic en una propuesta abre su globo, con lo que se leyó en el PDF y la confianza:
+
+| Botón | Qué hace |
+| --- | --- |
+| **Aceptar como n. 8** | Aplica la corrección que propone Organon (entre `n. 7` y `n. 9` solo cabe `n. 8`) |
+| **Aceptar** / **Aceptar tal cual** | La acepta como se leyó |
+| **Corregir…** | Te deja escribir la referencia |
+| **Descartar** | La quita de la lista |
+
+**Aceptar las seguras** acepta las verdes con una confianza del 80 % o más. Las verdes con menos confianza quedan por revisar junto con las naranjas.
+
+### Marcar y corregir a mano
+
+Con **Marcar** encendido, cada clic en la hoja abre un ancla nueva con el **valor siguiente** ya escrito (después de `n. 29`, `n. 30`; después de `327e`, `328a`). Si puede empezar una división nueva, Organon ofrece también esa opción: `q. 2 n. 30`. Esc deja de marcar.
+
+Un clic en un ancla ya puesta permite **Corregir…** o **Borrar**.
+
+**Lo marcado a mano manda sobre lo detectado.** Puedes volver a detectar sin perderlo, y **Quitar lo detectado** borra solo las anclas automáticas, después de confirmar.
+
+<Aside type="note" title="Cómo escribir la referencia">
+Como se cita, con comas o sin ellas, pero sin el nombre de la obra: `II d. 3 n. 188` o `II, d. 3, n. 188`, no `Ord. II, d. 3`. En la *Ordinatio* y en las obras por parágrafos basta el número: `30` se entiende como `n. 30`. Organon lo guarda siempre con el formato del esquema.
+</Aside>
+
+### Un PDF con varias secciones
+
+Cuando el PDF reúne secciones separadas de la obra, **marca un ancla con la referencia completa al comienzo de cada una**. Si no, Organon cree que la segunda sección continúa la primera.
+
+Por ejemplo, un PDF con *Ordinatio* II d. 3 (n. 47–51) seguida de d. 25 (n. 4–8):
+
+| | Lo que propone Detectar en la segunda sección |
+| --- | --- |
+| Solo un ancla al comienzo del PDF | `II d. 3 q. 1 n. 5`, `n. 6`… todas **sospechosas**, porque los números retroceden (algunas ni se proponen) |
+| Un ancla también donde empieza d. 25 | `II d. 25 q. 1 n. 5`, `n. 6`… todas **seguras** |
+
+Presta atención al caso contrario: si la segunda sección empieza en un número **más alto** que el último de la primera, la secuencia crece. Organon solo deja por revisar la primera marca tras el salto, da por seguras las demás y las citas salen con la distinción equivocada. El ancla al comienzo de cada sección evita los dos problemas.
+
+## Los esquemas
+
+| Esquema | Se cita como | Notas |
+| --- | --- | --- |
+| **Duns Escoto, Ordinatio** | `II d. 3 p. 1 q. 6 n. 188` | Libro, distinción, parte, cuestión y número. El número sigue corriendo al cambiar de cuestión y vuelve a empezar con cada distinción |
+| **Escolástica, comentarios a las Sentencias** | `II d. 3 q. 1 a. 2 ad 3` | Tomás, Buenaventura, Alberto… Llega hasta el lugar del artículo: `arg.`, `s.c.`, `co.`, `ad`. Una cuestión o un artículo únicos se escriben `q. un.`, `a. un.` |
+| **Tomás de Aquino, Summa theologiae** | `I-II q. 90 a. 4 ad 2` | Parte, cuestión, artículo y lugar del artículo |
+| **Platón, Stephanus** | `II, 368a` · `327a3` | El libro y la línea son opcionales |
+| **Aristóteles, Bekker** | `I 1, 1094a1` | El libro y el capítulo son opcionales. Las líneas intermedias se calculan por la altura entre dos anclas |
+| **Kant, Crítica de la razón pura (A/B)** | `A 51/B 75` | Las dos ediciones corren por separado. Donde un pasaje solo está en una, vacía la otra con un ancla: `A —` |
+| **Kant, Akademie-Ausgabe** | `AA 4:421` | Al margen suele ir solo la página, así que fija el tomo con la primera ancla. La línea es opcional: `AA 4:421.12` |
+| **Parágrafos (§)** | `§ 43` | Para cualquier obra numerada por parágrafos |
+
+En Bekker, como las líneas intermedias son un cálculo, compruébalas en la edición antes de entregar.
+
+Para una obra que no encaja en ninguno, marca la fuente como **Obra canónica** igual y [escribe la referencia a mano](#escribir-la-referencia-a-mano) en cada ficha.
+
+El reconocimiento lo hace [acd](https://github.com/La-Borbolla-Editorial/acd), un paquete libre de La Borbolla que también se puede usar fuera de Organon.
+
+## Leer y hacer fichas
+
+Con el mapa hecho:
+
+- La barra del lector muestra la referencia que rige **bajo el ratón**: *Se cita: II d. 3 q. 1 n. 29*.
+- Al seleccionar un pasaje, el botón dice **+ Ficha · II d. 3 q. 1 n. 29** en lugar de la página.
+- La ficha nace con el campo **Obra canónica / referencias** ya relleno. Si el pasaje abarca varios lugares, lleva el rango: `II d. 3 q. 1 n. 29–31`, `II, 368e–369a`.
+
+La página de la edición se sigue calculando y guardando, por si la necesitas.
+
+### Fichas que ya tenías
+
+Si la fuente tiene fichas con su pasaje marcado y sin referencia, el panel lo dice: *12 fichas de esta fuente tienen el pasaje marcado pero no su referencia canónica*. **Ponérselas** las rellena todas de una vez.
+
+Las que ya tienen algo escrito **no se tocan**. Por eso, si corriges el mapa después de hacer fichas, revisa las afectadas: su referencia no se recalcula. Para que Organon la ponga de nuevo, vacía el campo, guarda la ficha y usa **Ponérsela**.
+
+## Escribir la referencia a mano
+
+Siempre puedes escribir o cambiar la referencia en la ficha, con mapa o sin él. El campo dice *(obra canónica: la primera línea se cita en lugar de la página)*:
 
 ```text
-Ord. II, d. 3, p. 1, q. 6, n. 188
+II d. 3 p. 1 q. 6 n. 188
 ```
 
 Solo se cita **la primera línea**. Lo que escribas debajo son notas para ti y no sale en ninguna cita:
 
 ```text
-Ord. II, d. 3, p. 1, q. 6, n. 188
+II d. 3 p. 1 q. 6 n. 188
 Cf. Lectura II, d. 3, n. 170; la ed. Wadding numera distinto.
 ```
 
-La página de la edición se sigue calculando y guardando como en cualquier ficha, por si la necesitas.
-
 <Aside type="tip">
-Decide un formato de referencia y úsalo en todas las fichas (`Ord. II, d. 3, q. 6, n. 188` o `II d. 3 q. 6 n. 188`, pero no los dos). Organon cita lo que escribes, tal cual.
+Aquí Organon cita lo que escribes, tal cual. Si mezclas fichas a mano y fichas del mapa, usa el formato del mapa en todas para que las notas queden uniformes.
 </Aside>
 
 ## Casos especiales
 
 - **Una ficha sin referencia canónica** se cita por la página, y la Vista final avisa: «La ficha e. 3 es de una obra canónica pero no tiene referencia canónica: se cita la página».
 - **Citar la página a propósito:** si escribes una página en la referencia (`[e. 3, p. 245]`), se cita esa página y no la referencia canónica. Útil para remitir a una introducción o un aparato crítico.
-- **Estilos autor-año:** la referencia canónica va dentro del paréntesis: (Escoto 1973, Ord. II, d. 3, p. 1, q. 6, n. 188).
+- **Estilos autor-año:** la referencia canónica va dentro del paréntesis: (Escoto 1973, II d. 3 p. 1 q. 6 n. 188).
+- **Escaneos sin texto:** no se puede detectar nada, pero sí marcar las anclas a mano.
+- **Cambiar el PDF** de una fuente con mapa: Organon avisa de que el mapa se hizo con otro PDF. Si las hojas no son las mismas, hay que rehacerlo.
 
 ## Un fichero para la obra
 

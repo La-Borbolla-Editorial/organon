@@ -71,6 +71,21 @@ La tabla está ordenada por una columna (sobre ella se ve *Ordenado por … ×*)
 
 En macOS, revísalo en **Edición → Ortografía y gramática**: *Revisar ortografía al escribir* subraya; *Corregir la ortografía automáticamente* cambia palabras sola (viene apagada). Organon no revisa los tags, la página, la obra canónica ni los nombres. Ver [Ortografía](/organon/guias/escribir-con-fichas/#ortografía-macos).
 
+### Detectar no encuentra las referencias canónicas, o casi todas salen naranjas
+
+Comprueba, por este orden:
+
+1. **El PDF tiene texto.** Si es un escaneo sin OCR, no hay nada que leer.
+2. **El esquema es el de la obra.** Si encuentra marcas de otro, Organon ofrece cambiar a él.
+3. **La primera ancla está donde empieza el texto.** Organon no busca antes de ella, ni después de un *fin del texto*.
+4. **Hay un ancla al comienzo de cada sección**, si el PDF reúne varias. Es la causa más común de que todo salga naranja a partir de cierta hoja. Ver [Un PDF con varias secciones](/organon/guias/obras-canonicas/#un-pdf-con-varias-secciones).
+
+Si el PDF es el volumen entero, prueba con uno [reducido a lo que necesitas](/organon/guias/obras-canonicas/#antes-de-empezar-un-pdf-reducido). Y si la edición no imprime las marcas, ponlas a mano con **Marcar**.
+
+### La referencia canónica de una ficha está mal
+
+Corrige el ancla en el panel **Cita canónica**. Las fichas que ya tienen referencia no se recalculan: vacía el campo *Obra canónica / referencias*, guarda y pulsa **Ponérsela** en el panel, o escríbela a mano.
+
 ### No encuentro el PDF de una fuente
 
 Está en `pdfs/` dentro de la carpeta del proyecto, con un nombre como `pini2005-3f2a9c1e.pdf`. Si quitaste el PDF de la fuente, está en `pdfs/.papelera/` hasta que vacíes la papelera.

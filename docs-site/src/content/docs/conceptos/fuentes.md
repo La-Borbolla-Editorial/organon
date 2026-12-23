@@ -15,7 +15,7 @@ Una **fuente** es una obra que lees y citas: un libro, un capítulo, un artícul
 | **Clave** | Un identificador corto y único, como `pini2005`. Si la fuente viene de Zotero, es su *citation key*; si la creas en Organon, se forma con el apellido del primer autor y el año (`noone2003`, y `noone2003b` si ya existe). |
 | **PDF** | Opcional. Se copia a la carpeta `pdfs/` del proyecto. |
 | **Paginación** | Qué página impresa corresponde a cada hoja del PDF, y si ya la verificaste. Ver [La página impresa](/organon/conceptos/pagina-impresa/). |
-| **Obra canónica** | Una marca que hace que sus fichas se citen por referencia canónica y no por página. Ver [Obras canónicas](/organon/guias/obras-canonicas/). |
+| **Obra canónica** | Una marca que hace que sus fichas se citen por referencia canónica y no por página, y que activa la detección de esas referencias en el lector. Ver [Obras canónicas](/organon/guias/obras-canonicas/). |
 
 ## Tipos de fuente
 
