@@ -1,6 +1,6 @@
 # Cambios
 
-## 0.10.0 (en curso)
+## 0.10.0
 
 - **Cita canónica con acd 0.2.0.** En las fuentes marcadas como *obra canónica*, el Lector sabe qué
   referencia rige en cada punto del PDF («II d. 3 q. 1 n. 29», «327a», «1094a1»), igual que la
