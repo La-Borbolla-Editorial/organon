@@ -1,5 +1,28 @@
 # Cambios
 
+## 0.10.0
+
+- **Cita canónica con acd 0.2.0.** En las fuentes marcadas como *obra canónica*, el Lector sabe qué
+  referencia rige en cada punto del PDF («II d. 3 q. 1 n. 29», «327a», «1094a1»), igual que la
+  paginación dice qué página impresa es cada hoja. Las demás fuentes no cambian.
+  - **Mapa canónico** de cada fuente, en `mapas.json`, con su esquema: *Ordinatio*, comentarios a
+    las *Sentencias*, *Summa theologiae*, Stephanus, Bekker, Kant (*Crítica de la razón pura* A/B y
+    edición de la Academia) y parágrafos.
+  - **Detectar** lee las marcas impresas (números del margen, «[29]», «(29)», encabezados como
+    «Quaestio II») y las propone: verdes las seguras, naranjas las sospechosas, con su corrección.
+    Nada entra al mapa hasta que se acepta. Si no hay marcas del esquema elegido, dice con cuál de
+    los otros sí las hay y lo ofrece.
+  - **Marcar** a mano: un clic a la altura donde empieza un lugar propone el valor siguiente; también
+    se marca dónde termina el texto. Lo marcado a mano manda sobre lo detectado. La referencia se
+    puede escribir con comas («II, d. 3, n. 188») o, si basta, con el número solo («30» → «n. 30»).
+  - **Al leer**, junto a la página citada se ve la referencia que rige bajo el ratón.
+  - **Fichas:** al hacer una ficha de un pasaje, su referencia canónica se rellena sola y se cita en
+    lugar de la página. Las fichas que ya tenían pasaje y no referencia se completan con un botón.
+- **Una obra canónica sin mapa se abre en el panel de la cita canónica**, no en la paginación: sus
+  fichas se citan por la referencia, no por la página.
+- **PDF arrastrado.** En la ficha de una fuente, el PDF se puede arrastrar desde el Finder en lugar de
+  buscarlo con «Adjuntar PDF…». Un archivo soltado en otro sitio de la ventana ya no hace nada.
+
 ## 0.9.1
 
 - **Buscador (⌘O): aviso antes de perder una ficha.** Si hay una ficha con cambios sin guardar, el

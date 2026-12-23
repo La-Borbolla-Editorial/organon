@@ -5,6 +5,7 @@
 //   fuentes.json   fuentes: metadatos CSL, PDF adjunto y paginación
 //   fichas.json    fichas
 //   marcas.json    resaltados, notas y recortes del PDF que no son fichas
+//   mapas.json     mapas canónicos de los PDF de obras canónicas (acd)
 //
 // Todo se carga en memoria al abrir el proyecto (son cientos de fichas, no
 // millones) y cada cambio reescribe el archivo afectado de forma atómica.
@@ -13,10 +14,11 @@ import { DEFAULT_PAGINATION, type PageRange } from './pagination'
 import { suggestCitekey } from './source-form'
 import { matchSource, orderKey, type ImportedFicha } from './fichero-io'
 import { applyColumns, reorder, type ColumnDraft } from './fichero-table'
+import { readCanon, type CanonEntry } from './canon'
 import { DEFAULT_COLUMNS, type Column, type CslItem, type Ficha, type Fichero, type Marca, type Source } from './types'
 
 const FORMAT = 1
-const FILES = { project: 'organon.json', sources: 'fuentes.json', fichas: 'fichas.json', marcas: 'marcas.json' } as const
+const FILES = { project: 'organon.json', sources: 'fuentes.json', fichas: 'fichas.json', marcas: 'marcas.json', mapas: 'mapas.json' } as const
 
 interface ProjectFile {
   format: number
@@ -29,6 +31,8 @@ interface Data {
   sources: Source[]
   fichas: Ficha[]
   marcas: Marca[]
+  /** Mapa canónico de cada fuente, por id. Se guarda tal cual; se valida al leerlo. */
+  mapas: Record<string, unknown>
 }
 
 let data: Data | null = null
@@ -74,6 +78,7 @@ export async function loadProject(): Promise<void> {
   const sources = await readJson<{ fuentes: Source[] }>(FILES.sources)
   const fichas = await readJson<{ fichas: Ficha[] }>(FILES.fichas)
   const marcas = await readJson<{ marcas: Marca[] }>(FILES.marcas)
+  const mapas = await readJson<{ mapas: Record<string, unknown> }>(FILES.mapas)
   data = {
     project: {
       format: FORMAT,
@@ -83,6 +88,7 @@ export async function loadProject(): Promise<void> {
     sources: sources?.fuentes ?? [],
     fichas: fichas?.fichas ?? [],
     marcas: marcas?.marcas ?? [],
+    mapas: mapas?.mapas ?? {},
   }
   if (!project) await persist('project')
 }
@@ -115,6 +121,7 @@ function persist(...which: (keyof typeof FILES)[]): Promise<void> {
       w === 'project' ? d.project
         : w === 'sources' ? { format: FORMAT, fuentes: d.sources }
         : w === 'marcas' ? { format: FORMAT, marcas: d.marcas }
+        : w === 'mapas' ? { format: FORMAT, mapas: d.mapas }
         : { format: FORMAT, fichas: d.fichas },
     ),
   }))
@@ -344,6 +351,11 @@ export async function deleteSource(id: string): Promise<void> {
     d.marcas = d.marcas.filter((m) => m.sourceId !== id)
     await persist('marcas')
   }
+  if (id in d.mapas) {
+    const { [id]: _gone, ...rest } = d.mapas
+    d.mapas = rest
+    await persist('mapas')
+  }
   // También se olvida dónde se había quedado su lectura y qué se decidió sobre sus anotaciones.
   const keys = [`lector:${id}`, `anotaciones:${id}`].filter((k) => k in d.project.settings)
   if (keys.length) {
@@ -407,6 +419,38 @@ export async function deleteFicha(id: string): Promise<void> {
   const d = db()
   d.fichas = d.fichas.filter((f) => f.id !== id)
   await persist('fichas')
+}
+
+/** Pone la referencia canónica a varias fichas a la vez (las que el mapa sabe citar). */
+export async function setReferencias(updates: { fichaId: string; referencia: string }[]): Promise<void> {
+  if (!updates.length) return
+  const d = db()
+  const next = new Map(updates.map((u) => [u.fichaId, u.referencia]))
+  d.fichas = d.fichas.map((f) => (next.has(f.id) ? { ...f, referencia: next.get(f.id)!, updatedAt: now() } : f))
+  await persist('fichas')
+}
+
+// ---- Mapas canónicos -------------------------------------------------------------
+
+/**
+ * Mapa canónico de una fuente. `error` si lo guardado no es un mapa válido: entonces no se usa,
+ * y no se sobrescribe hasta que se guarde uno nuevo.
+ */
+export async function getCanon(sourceId: string): Promise<{ entry: CanonEntry | null; error?: string }> {
+  const raw = db().mapas[sourceId]
+  if (raw === undefined) return { entry: null }
+  const entry = readCanon(raw)
+  return entry ? { entry } : { entry: null, error: 'El mapa canónico guardado de esta fuente está dañado (mapas.json). Si marcas o detectas algo, se empezará uno nuevo.' }
+}
+
+export async function saveCanon(sourceId: string, entry: CanonEntry | null): Promise<void> {
+  const d = db()
+  if (entry) d.mapas = { ...d.mapas, [sourceId]: entry }
+  else {
+    const { [sourceId]: _gone, ...rest } = d.mapas
+    d.mapas = rest
+  }
+  await persist('mapas')
 }
 
 // ---- Marcas ---------------------------------------------------------------------
