@@ -93,4 +93,4 @@ Al crear una ficha, Organon calcula la página a partir del punto del PDF donde 
 
 La página de la ficha es un campo de texto que siempre puedes escribir a mano («69n», «xii», «69-70»). Si la escribes a mano, Organon la marca como **escrita a mano** y nunca la recalcula. Si corriges después la paginación de la fuente, Organon lista las fichas cuya página cambiaría y te deja elegir cuáles actualizar. Las escritas a mano se quedan como están.
 
-Si la fuente es una [obra canónica](/organon/guias/obras-canonicas/), la página se guarda igual pero la cita usa la referencia canónica.
+Si la fuente es una [obra canónica](/organon/guias/obras-canonicas/), la página se guarda igual pero la cita usa la referencia canónica. Esas fuentes tienen, además de la paginación, un **mapa canónico**, que hace lo mismo con las referencias: dice cuál rige en cada punto del PDF.

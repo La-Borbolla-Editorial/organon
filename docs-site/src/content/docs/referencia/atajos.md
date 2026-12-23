@@ -48,7 +48,8 @@ En Windows, **Ctrl** sustituye a **⌘**. Los atajos de letra valen con cualquie
 | ⌘F | Busca en el PDF |
 | Intro / ⇧Intro | En la búsqueda: siguiente / anterior resultado |
 | ⌘← o ⌘[ | Vuelve a donde estabas antes del último salto |
-| Esc | Cierra la búsqueda; sale del modo Nota o Recorte; cierra el globo de una marca |
+| M | Con el panel *Cita canónica* abierto: empieza o deja de marcar anclas |
+| Esc | Cierra la búsqueda; sale del modo Nota, Recorte o Marcar; cierra el globo de una marca o de un ancla |
 | Intro | En *Hoja _n_ de _N_*: salta a esa hoja |
 
 ## Escritura

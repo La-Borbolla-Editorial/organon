@@ -17,6 +17,7 @@ Organon es una app de [Tauri 2](https://tauri.app/): una interfaz web (React y T
 | Datos | `src/store.ts` | El proyecto en memoria y en sus JSON. Cada cambio reescribe el archivo afectado de forma atómica, en cola. |
 | Paginación | `src/pagination.ts`, `src/pdf/guess.ts` | De la hoja del PDF a la página impresa; conjetura inicial. |
 | Selección en el PDF | `src/pdf/selection.ts` | De la selección del usuario a un `anchor` (hojas, mitades, rectángulos) y limpieza de encabezados y pies. |
+| Cita canónica | `src/canon.ts`, `src/components/Canon.tsx` | El mapa canónico de cada fuente y su panel en el lector. Los esquemas, la detección y la resolución son de [acd](https://github.com/La-Borbolla-Editorial/acd), un paquete aparte fijado a una versión en `package.json`. |
 | Citas | `src/citations.ts` | citeproc-js con los estilos CSL de `src/csl/`. |
 | Escritura | `src/draft.ts` | Sintaxis de referencias, resolución de un texto a Markdown con notas y bibliografía. |
 | CSV | `src/csv.ts`, `src/fichero-io.ts` | Lectura y escritura compatibles con Google Sheets; asignación de columnas. |

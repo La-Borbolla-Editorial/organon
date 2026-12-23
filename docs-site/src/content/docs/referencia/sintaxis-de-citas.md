@@ -223,6 +223,6 @@ La Vista final lista los problemas que encuentra:
 | *La ficha f. 12 no tiene texto de cita.* | Usaste `{ }` o `+` con una ficha sin cita. | Usa `[ ]` o escribe la cita en la ficha. |
 | *El pedazo «…» no aparece tal cual en la ficha f. 51.* | El fragmento no coincide con la cita. | Corrige el pedazo (o la cita de la ficha). |
 | *Entre llaves solo cabe una ficha.* | `{f. 51; f. 60}` | Usa dos referencias, o corchetes. |
-| *La ficha e. 3 es de una obra canónica pero no tiene referencia canónica: se cita la página.* | Falta la referencia canónica. | Escríbela en *Obra canónica / referencias*. |
+| *La ficha e. 3 es de una obra canónica pero no tiene referencia canónica: se cita la página.* | Falta la referencia canónica. | Escríbela en *Obra canónica / referencias* o, si la fuente tiene [mapa canónico](/organon/guias/obras-canonicas/#fichas-que-ya-tenías), deja que Organon la ponga. |
 
 Una referencia que no se puede resolver aparece en la Vista final y en las exportaciones como **[⚠ sin referencia]**.

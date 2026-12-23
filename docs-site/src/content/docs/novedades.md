@@ -1,9 +1,24 @@
 ---
 title: Novedades
-description: Qué cambió en Organon de la versión 0.6 a la 0.9, con enlaces a la guía de cada cosa.
+description: Qué cambió en Organon de la versión 0.6 a la 0.10, con enlaces a la guía de cada cosa.
 ---
 
 Un resumen de lo nuevo en cada versión, con un enlace a donde se explica. La lista completa, con todos los arreglos, está en el [CHANGELOG](https://github.com/La-Borbolla-Editorial/organon/blob/main/CHANGELOG.md).
+
+## 0.10.0
+
+- **Cita canónica.** En las obras canónicas, el lector sabe qué referencia rige en cada punto del PDF (`II d. 3 q. 1 n. 29`, `327a`, `1094a1`). Detecta las marcas impresas, tú las confirmas o marcas las tuyas, y cada ficha nace con su referencia. Para la *Ordinatio* de Escoto, los comentarios a las *Sentencias*, la *Summa theologiae*, Platón (Stephanus), Aristóteles (Bekker), Kant (A/B y Academia) y obras por parágrafos. → [Obras canónicas](/organon/guias/obras-canonicas/)
+- **Fichas que ya tenías:** un botón les pone la referencia a todas las que tienen pasaje y no referencia. → [Fichas que ya tenías](/organon/guias/obras-canonicas/#fichas-que-ya-tenías)
+- **Una obra canónica sin mapa** se abre en el panel de la cita canónica, no en el de paginación.
+- **Arrastrar el PDF** a la ficha de una fuente para adjuntarlo. → [Añadir fuentes](/organon/guias/anadir-fuentes/)
+
+Recomendación: para la cita canónica, usa un PDF [reducido a las secciones que te importan](/organon/guias/obras-canonicas/#antes-de-empezar-un-pdf-reducido).
+
+## 0.9.1
+
+- **El buscador avisa** antes de cerrar una ficha con cambios sin guardar: el primer Intro avisa; el segundo la descarta y abre el resultado. → [El buscador](/organon/guias/buscador/#con-el-buscador-abierto)
+- El buscador y «Veces usada» ven lo último que escribiste, aunque aún no se haya guardado.
+- Más rapidez con tesis largas en el buscador, las citas y la vista final.
 
 ## 0.9.0
 

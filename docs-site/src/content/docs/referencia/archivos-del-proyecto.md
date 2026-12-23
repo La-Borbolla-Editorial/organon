@@ -1,6 +1,6 @@
 ---
 title: Archivos del proyecto
-description: El formato de organon.json, fuentes.json, fichas.json y marcas.json, las carpetas de PDF, recortes y textos, y qué datos salen del equipo.
+description: El formato de organon.json, fuentes.json, fichas.json, marcas.json y mapas.json, las carpetas de PDF, recortes y textos, y qué datos salen del equipo.
 sidebar:
   order: 3
 ---
@@ -13,6 +13,7 @@ Tesis/
 ├── fuentes.json
 ├── fichas.json
 ├── marcas.json
+├── mapas.json
 ├── pdfs/
 │   ├── pini2005-3f2a9c1e.pdf
 │   └── .papelera/
@@ -261,6 +262,42 @@ Las [marcas](/organon/guias/resaltados-notas-y-recortes/) del PDF que no son fic
 | `texto` | Nota: su texto. Resaltado importado: su comentario. |
 | `imagen` | Recorte: el archivo PNG en `recortes/`. |
 | `origen` | Si la marca se importó de una anotación del PDF, cuál, para no importarla dos veces. |
+
+## mapas.json
+
+El [mapa canónico](/organon/guias/obras-canonicas/#hacer-el-mapa-canónico) de cada obra canónica, por el `id` de la fuente. Solo existe si has marcado o detectado algo.
+
+```json
+{
+  "format": 1,
+  "mapas": {
+    "3f2a9c1e-…": {
+      "scheme": "ordinatio",
+      "map": {
+        "format": "acd/0.1",
+        "pdf": { "fingerprint": "9f2c…", "pages": 55 },
+        "schemes": [ … ],
+        "anchors": [
+          { "id": "a1…", "scheme": "ordinatio", "page": 1, "y": 0.12, "set": { "liber": "II", "dist": "3", "q": "1", "n": "1" }, "origin": "manual" },
+          { "id": "a2…", "scheme": "ordinatio", "page": 54, "y": 0.6, "set": {}, "origin": "manual", "stop": true }
+        ]
+      }
+    }
+  }
+}
+```
+
+| Campo | Qué es |
+| --- | --- |
+| `scheme` | El esquema con el que se cita la fuente: `ordinatio`, `sententiae`, `summa`, `stephanus`, `bekker`, `kant-krv`, `kant-aa` o `paragraphs`. |
+| `map.pdf` | La huella y el número de hojas del PDF con el que se hizo. Si el PDF cambia, Organon avisa. |
+| `map.schemes` | Una copia completa del esquema, para que el mapa siga valiendo aunque cambien los incluidos. |
+| `anchors[].page`, `y` | La hoja (desde 1) y la altura, de 0 (arriba) a 1. En hojas a varias columnas, también `column`. |
+| `anchors[].set` | Los valores que cambian desde ese punto. Los demás se heredan del ancla anterior. |
+| `anchors[].origin` | `manual` o `detected`. |
+| `anchors[].stop` | `true` si ahí termina el texto. |
+
+El formato es el de [acd](https://github.com/La-Borbolla-Editorial/acd). Si un mapa no es válido, Organon avisa y no lo usa.
 
 ## recortes/
 
